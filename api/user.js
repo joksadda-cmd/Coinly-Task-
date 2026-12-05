@@ -23,8 +23,8 @@ import { refCheck } from '../lib/refReward.js';
 
 const MAX_IP_SWITCHES = 2;
 // Membership gate (the bot must be admin in both). Change here or set JOIN_CHANNEL / JOIN_GROUP on Render.
-const JOIN_CHANNEL = process.env.JOIN_CHANNEL || '@coinly_task';
-const JOIN_GROUP = process.env.JOIN_GROUP || '@newTon_Gc';
+const JOIN_CHANNEL = process.env.JOIN_CHANNEL || '@team_zeroo';
+const JOIN_GROUP = process.env.JOIN_GROUP || '@coinly_task_group';
 
 // Referral: referrer gets this many TP the moment a friend joins via their link.
 
@@ -246,4 +246,4 @@ export default async function handler(req, res) {
     console.error('user.js error:', err);
     return res.status(500).json({ error: 'Server error' });
   }
-          }
+        }
