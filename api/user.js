@@ -210,7 +210,7 @@ export default async function handler(req, res) {
         const referrer = await users.findOne({ $or: [{ referCode: rc }, { telegramId: rc }] });
         if (referrer && referrer.telegramId !== tgId) {
           newUser.referredBy = referrer.telegramId;
-          newUser.refProg = {};   // marks a friend of the 3-step referral system (lib/refReward.js): +50 on join-verify, +80 on 10 tasks, +100 on 20 ads
+          newUser.refProg = {};   // marks a friend of the referral system (lib/refReward.js): step bonuses join / tasks / dice / ads, all set by the admin
           referrerToPay = referrer;
         }
       }
