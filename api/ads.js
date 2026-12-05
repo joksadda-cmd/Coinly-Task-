@@ -22,15 +22,16 @@ const signStart = (tgId, network, t) =>
   crypto.createHmac('sha256', crypto.createHash('sha256').update('adtoken:' + process.env.BOT_TOKEN).digest()).update(`${tgId}:${network}:${t}`).digest('hex');
 
 // Earn tab → Watch Ads & Earn TP. Each network has its own daily watch limit and TP reward per ad (20,000 TP = $1).
-// Counters reset every day at Bangladesh midnight (bdTodayKey). Ad earnings go to the LOOTBOX first (api/game.js moves
-// them to the main balance: min 300 TP, max 2 claims/day).  The 4 keys below are the same ones the app uses: ad1..ad4.
+// Counters reset every day at Bangladesh midnight (bdTodayKey).   Keys: ad1, ad2, ad4 (Earn tab) and ad5 (Task tab). Ad TP is paid straight to the main balance (no Lootbox any more).
 //   limit = times per day · reward = TP per ad · s2s = Adsgram server confirms the ad (see below) · pool = which S2S credit pool it uses
 const AD_NETWORKS = {
   // ===== EDIT HERE =====
   ad1: { label: 'AdsGram Daily',   limit: 10, reward: 10 },                 // Adsgram interstitial (int-35169): no reward callback exists for interstitials
   ad2: { label: 'AdsGram Special', limit: 5,  reward: 25, s2s: true },       // Adsgram rewarded block 35170
-  ad3: { label: 'Monetag Ad',      limit: 15, reward: 15 },
+  // ad3 (Monetag) was removed on purpose: the key stays unused so old stats are not mixed up
   ad4: { label: 'GigaPub Ad',      limit: 15, reward: 15 },
+  // ad5 = Adsgram TASK block (task-63735), shown inside the Task tab. Paid ONLY after Adsgram's server confirmed it (S2S) -> s2sRequired
+  ad5: { label: 'AdsGram Task',    limit: 10, reward: 20, s2s: true, s2sRequired: true, minWatch: 3, tokenMaxAge: 3600 },
   // =====================
 };
 const MIN_WATCH_FOR = 6;   // every Coinly ad is at least this long on screen (the app also waits 6s before it claims)
@@ -47,7 +48,7 @@ const safeEq = (a, b) => {
   return crypto.timingSafeEqual(x, y);
 };
 const s2sEnforced = (network, cfg) =>
-  !!(cfg.s2s && process.env.ADSGRAM_S2S_SECRET &&
+  !!(cfg.s2s && (cfg.s2sRequired || process.env.ADSGRAM_S2S_SECRET) && process.env.ADSGRAM_S2S_SECRET &&
      !String(process.env.ADSGRAM_S2S_OFF || '').split(',').map(v => v.trim()).includes(network));
 let s2sIndexDone = false;
 async function handleS2S(req, res) {
@@ -143,7 +144,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'ad_cooldown' });
 
     const sample = { s: startNum, c: Date.now(), w: Math.round(elapsed * 10) / 10, v: Math.round((cfg.noView ? elapsed : view) * 10) / 10 };
-    {
+    if (!cfg.s2sRequired) {
       const hit = detectBotPattern([...(user.recentAdClaims || []), sample]);
       if (hit) {
         const lk = await lockForBotPattern(db, tgId, hit, `Network: ${network}`, [...(user.recentAdClaims || []), sample]);
@@ -154,9 +155,10 @@ export default async function handler(req, res) {
 
     // Adsgram S2S: only pay when Adsgram's own server confirmed this ad (credit created by handleS2S). Reserve it atomically.
     let credit = null;
+    if (cfg.s2sRequired && !process.env.ADSGRAM_S2S_SECRET) return res.status(503).json({ error: 's2s_not_configured' }); // never pay a task ad without Adsgram's confirmation
     if (s2sEnforced(network, cfg)) {
       const r = await db.collection('adsgramS2S').findOneAndUpdate(
-        { telegramId: tgId, network, used: false, at: { $gte: new Date(startNum - 3000) } },
+        { telegramId: tgId, network, used: false, ...(cfg.s2sRequired ? {} : { at: { $gte: new Date(startNum - 3000) } }) },
         { $set: { used: true, usedAt: new Date() } },
         { sort: { at: 1 } }
       );
@@ -178,11 +180,11 @@ export default async function handler(req, res) {
         ],
       },
       {
-        $inc: { lootboxBalance: cfg.reward, [path]: 1, totalAdsWatched: 1, ...cyInc(network, cfg.reward) }, // ad TP waits in the Lootbox until it is claimed (api/game.js)
+        $inc: { tpBalance: cfg.reward, [path]: 1, totalAdsWatched: 1, ...cyInc(network, cfg.reward) }, // ad TP goes straight to the main balance
         $min: cyMin(), // cycle report counters (lib/cycleStats.js)
         $set: { lastAdClaimAt: new Date(), lastAdStartUsed: startNum },
         // $push: ad history for the bot guard + AdsGram claim times (the withdraw requirement "5 AdsGram ads in the last 24h")
-        $push: { recentAdClaims: { $each: [sample], $slice: -AD_CLAIM_HISTORY_KEEP } },
+        ...(cfg.s2sRequired ? {} : { $push: { recentAdClaims: { $each: [sample], $slice: -AD_CLAIM_HISTORY_KEEP } } }),
       },
       { returnDocument: 'after' }
     );
@@ -207,9 +209,9 @@ export default async function handler(req, res) {
     }
 
     await refCheck(db, updated); // referral step 3: friend watched 20 ads (lib/refReward.js)
-    return res.status(200).json({ success: true, reward: cfg.reward, watched, limit: cfg.limit });
+    return res.status(200).json({ success: true, reward: cfg.reward, watched, limit: cfg.limit, balance: updated.tpBalance });
   } catch (err) {
     console.error('ads.js error:', err);
     return res.status(500).json({ error: 'Server error' });
   }
-      }
+        }
