@@ -1,0 +1,30 @@
+# Render Blueprint: the BACKEND of Coinly Task (Express API in server.js).
+# The frontend (index.html) stays on Vercel. Render -> New -> Blueprint, or create a Web Service by hand with the same values.
+services:
+  - type: web
+    name: coinly-task-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: MONGODB_URI          # MongoDB Atlas connection string (database name: coinlytask)
+        sync: false
+      - key: BOT_TOKEN            # token of @Coinlytix_bot from BotFather
+        sync: false
+      - key: ADMIN_ID             # your Telegram numeric ID (admin panel + withdraw alerts)
+        sync: false
+      - key: WEBHOOK_SECRET       # any long random text, also used when you set the Telegram webhook
+        sync: false
+      - key: ALLOWED_ORIGIN       # your Vercel URL, e.g. https://coinly-task.vercel.app
+        sync: false
+      # ADSGRAM_S2S_SECRET: add it ONLY after you put the reward URL in the Adsgram dashboard (README step 7). Without it, S2S stays off.
+      - key: JOIN_CHANNEL
+        value: "@coinly_task"
+      - key: JOIN_GROUP
+        value: "@newTon_Gc"
+      - key: WITHDRAWALS_OPEN
+        value: "1"
