@@ -1,13 +1,11 @@
 // FILE PATH: api/game.js
-// Lootbox + Lucky Dice (replaces the old client-side logic of Coinly Task: the browser can no longer pick its own reward).
+// Lucky Dice (replaces the old client-side logic of Coinly Task: the browser can no longer pick its own reward).
 //
-//   POST /api/game { action:'lootboxClaim' }                          → moves the Lootbox TP to the main balance
 //   POST /api/game { action:'diceStart' }                             → { startTime, signature }  (tap on "Roll": server checks the 4h cooldown first)
 //   POST /api/game { action:'dice', startTime, signature }            → the SERVER rolls two dice and pays  { d1, d2, sum, type, reward }
-//   GET  /api/game?action=status                                      → lootbox + dice numbers
+//   GET  /api/game?action=status                                      → dice numbers
 //
 // Rules (EDIT HERE):
-//   Lootbox: needs at least LOOTBOX_MIN TP, at most LOOTBOX_CLAIMS_PER_DAY claims per Bangladesh day.
 //   Dice: one roll every DICE_COOLDOWN_HOURS, one AdsGram ad (block 35170) before each roll.
 //         under 7 = 45% → +30 TP · lucky 7 = 10% → +50 TP · over 7 = 45% → +30 TP
 import crypto from 'crypto';
@@ -20,8 +18,6 @@ import { trapHit, decoyFieldsIn } from '../lib/traps.js';
 import { refCheck } from '../lib/refReward.js';
 
 // ===== EDIT HERE =====
-const LOOTBOX_MIN = 300;
-const LOOTBOX_CLAIMS_PER_DAY = 2;
 const DICE_COOLDOWN_MS = 4 * 3600 * 1000;
 const DICE_MIN_WATCH_SECONDS = 6;      // the ad must take at least this long between "start" and "roll"
 const DICE_TOKEN_MAX_AGE_SECONDS = 300;
@@ -68,7 +64,6 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       return res.status(200).json({
         success: true,
-        lootbox: { balance: user.lootboxBalance || 0, min: LOOTBOX_MIN, claimsToday: user.lootboxClaimDay === today ? (user.lootboxClaimCount || 0) : 0, claimsPerDay: LOOTBOX_CLAIMS_PER_DAY },
         dice: { rolls: user.diceRolls || 0, earned: user.diceEarned || 0, lastRollAt: user.lastDiceAt ? new Date(user.lastDiceAt).getTime() : 0, cooldownMs: DICE_COOLDOWN_MS },
       });
     }
@@ -78,49 +73,6 @@ export default async function handler(req, res) {
     if (decoys.length) { await trapHit(db, tgId, 'tampered_request', `game: ${decoys.join(',')}`); return res.status(400).json({ success: false, error: 'Bad request' }); }
     if (user.accountLocked) return res.status(403).json({ success: false, error: 'account_locked' });
     const action = String(req.body.action || '');
-
-    // ── 🎁 Lootbox → main balance ─────────────────────────────
-    if (action === 'lootboxClaim') {
-      if (humanNeeded(user, 'claim')) return res.status(403).json({ success: false, error: 'human_check_required' });
-      if ((user.lootboxBalance || 0) < LOOTBOX_MIN) return res.status(400).json({ success: false, error: `Collect at least ${LOOTBOX_MIN} TP in the Lootbox first.` });
-      // ONE atomic update: the balance, the 2-per-day limit and the day change are all decided inside the database,
-      // so two quick taps can never claim twice. (update pipeline = Mongo 4.2+, Atlas is always newer)
-      const before = await users.findOneAndUpdate(
-        {
-          telegramId: tgId, isBanned: { $ne: true }, accountLocked: { $ne: true },
-          lootboxBalance: { $gte: LOOTBOX_MIN },
-          $or: [{ lootboxClaimDay: { $ne: today } }, { lootboxClaimCount: { $exists: false } }, { lootboxClaimCount: { $lt: LOOTBOX_CLAIMS_PER_DAY } }],
-        },
-        [{
-          $set: {
-            tpBalance: { $add: [{ $ifNull: ['$tpBalance', 0] }, '$lootboxBalance'] },
-            lootboxClaimCount: { $cond: [{ $eq: ['$lootboxClaimDay', today] }, { $add: [{ $ifNull: ['$lootboxClaimCount', 0] }, 1] }, 1] },
-            lootboxClaimDay: today,
-            lootboxBalance: 0,
-            lootboxLastAmount: '$lootboxBalance',
-            cy: { $mergeObjects: [{ $ifNull: ['$cy', {}] }, {
-              since: { $ifNull: ['$cy.since', new Date()] },
-              lootboxN: { $add: [{ $ifNull: ['$cy.lootboxN', 0] }, 1] },
-              lootboxW: { $add: [{ $ifNull: ['$cy.lootboxW', 0] }, '$lootboxBalance'] },
-            }] },
-          },
-        }],
-        { returnDocument: 'before' }
-      );
-      const b = before?.value !== undefined ? before.value : before;
-      if (!b || !b._id) {
-        const again = await users.findOne({ telegramId: tgId }, { projection: { lootboxClaimDay: 1, lootboxClaimCount: 1, lootboxBalance: 1 } });
-        if (again?.lootboxClaimDay === today && (again.lootboxClaimCount || 0) >= LOOTBOX_CLAIMS_PER_DAY)
-          return res.status(400).json({ success: false, error: `Daily limit reached (${LOOTBOX_CLAIMS_PER_DAY}/${LOOTBOX_CLAIMS_PER_DAY}). Come back tomorrow.` });
-        return res.status(400).json({ success: false, error: `Collect at least ${LOOTBOX_MIN} TP in the Lootbox first.` });
-      }
-      const claimed = b.lootboxBalance || 0;
-      const usedToday = (b.lootboxClaimDay === today ? (b.lootboxClaimCount || 0) : 0) + 1;
-      return res.status(200).json({
-        success: true, claimed, balance: (b.tpBalance || 0) + claimed,
-        claimsLeft: Math.max(0, LOOTBOX_CLAIMS_PER_DAY - usedToday), claimsToday: usedToday,
-      });
-    }
 
     // ── 🎲 Dice: step 1, the tap. Cooldown is checked BEFORE the ad, so nobody watches an ad for nothing. ──
     if (action === 'diceStart') {
@@ -187,4 +139,4 @@ export default async function handler(req, res) {
     console.error('game.js error:', err);
     return res.status(500).json({ success: false, error: 'Server error' });
   }
-        }
+    }
