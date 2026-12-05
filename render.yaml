@@ -23,8 +23,8 @@ services:
         sync: false
       # ADSGRAM_S2S_SECRET: add it ONLY after you put the reward URL in the Adsgram dashboard (README step 7). Without it, S2S stays off.
       - key: JOIN_CHANNEL
-        value: "@coinly_task"
+        value: "@team_zeroo"
       - key: JOIN_GROUP
-        value: "@newTon_Gc"
+        value: "@coinly_task_group"
       - key: WITHDRAWALS_OPEN
         value: "1"
