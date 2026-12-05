@@ -21,7 +21,12 @@ services:
         sync: false
       - key: ALLOWED_ORIGIN       # your Vercel URL, e.g. https://coinly-task.vercel.app
         sync: false
-      # ADSGRAM_S2S_SECRET: add it ONLY after you put the reward URL in the Adsgram dashboard (README step 7). Without it, S2S stays off.
+      - key: CRON_SECRET          # long random text: used by cron-job.org (deposit check + notifications)
+        sync: false
+      - key: TON_RECEIVE_ADDRESS  # your TON wallet that receives Create-Task deposits
+        sync: false
+      - key: ADSGRAM_S2S_SECRET   # long random text, also written inside the Reward URLs in the Adsgram dashboard. REQUIRED for the Task-tab Adsgram ad (ad5): without it that ad pays nothing.
+        sync: false
       - key: JOIN_CHANNEL
         value: "@team_zeroo"
       - key: JOIN_GROUP
