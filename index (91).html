@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Coinly Task</title>
+    <script src="https://telegram.org/js/telegram-web-app.js?56"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.onkeydown = function(e) {
+            if(e.keyCode==123) return false;
+            if(e.ctrlKey&&e.shiftKey&&['I','C','J'].includes(String.fromCharCode(e.keyCode))) return false;
+            if(e.ctrlKey&&e.keyCode=='U'.charCodeAt(0)) return false;
+        }
+    </script>
+    <!-- ADS SDKs -->
+    <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+    <script type="text/javascript" src="https://cdn.tgads.space/assets/js/adexium-widget.min.js"></script>
+    <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            // Adexium — init immediately, auto-show after 1 minute
+            function initAdexium(){
+                if(typeof AdexiumWidget === 'undefined'){
+                    // SDK not loaded yet — retry after 3s
+                    setTimeout(initAdexium, 3000);
+                    return;
+                }
+                try{
+                    const adexiumWidget = new AdexiumWidget({
+                        wid: 'a1a296e8-82a8-4686-8740-2ecd055c403d',
+                        adFormat: 'interstitial'
+                    });
+                    window._adexiumWidget = adexiumWidget;
+                    adexiumWidget.autoMode();
+                }catch(e){ console.warn('[Adexium init]', e); }
+            }
+            initAdexium();
+        });
+    </script>
+    <!-- GigaPub auto-play disabled -->
+    <script src='//libtl.com/sdk.js' data-zone='10135525' data-sdk='show_10135525'></script>
+
+<style>
+:root {
+    --primary:#2979ff;
+    --primary-dark:#1557e8;
+    --primary-light:#e3edff;
+    --primary-mid:#5c9aff;
+    --accent:#00c6ff;
+    --white:#ffffff;
+    --bg-page:#080818;
+    --bg-card:#111128;
+    --bg-section:#0d0d20;
+    --text-main:#e2e8f0;
+    --text-sub:#cbd5e1;
+    --text-muted:#94a3b8;
+    --border:#2d2d50;
+    --border-mid:#3d3d70;
+    --gold:#f59e0b;
+    --diamond:#06b6d4;
+    --diamond-bg:#ecfeff;
+    --green:#10b981;
+    --red:#ef4444;
+    --shadow:0 2px 12px rgba(26,111,245,0.10);
+    --shadow-md:0 4px 24px rgba(26,111,245,0.15);
+    --font:'Outfit',sans-serif;
+    --mono:'Space Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg-page);color:var(--text-main);font-family:var(--font);padding:65px 0 85px;min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:hidden;}
+
+/* ── Balance Card (Home) — only ever rendered inside the Tasks screen ── */
+.balance-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:22px;padding:20px 18px;margin-bottom:14px;box-shadow:0 8px 28px rgba(15,23,42,0.07);position:relative;overflow:hidden;}
+.bc-glow-1{position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(37,99,235,0.06) 0%,transparent 70%);pointer-events:none;}
+.bc-glow-2{position:absolute;bottom:-30px;left:-30px;width:140px;height:140px;background:radial-gradient(circle,rgba(8,145,178,0.05) 0%,transparent 70%);pointer-events:none;}
+.bc-user-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;position:relative;}
+.bc-user-left{display:flex;align-items:center;gap:10px;}
+.bc-avatar{width:44px;height:44px;border-radius:14px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#2563eb;}
+.bc-wallet-label{font-weight:800;font-size:0.95rem;color:#0f172a;margin-bottom:3px;}
+.bc-uid-pill{background:#f1f5f9!important;border:1px solid #e2e8f0!important;color:#475569!important;}
+.bc-uid-pill i{color:#2563eb;}
+.bc-uid-val{color:#2563eb;}
+.bc-ton-box{text-align:right;position:relative;}
+.bc-ton-label{font-size:0.6rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;}
+.bc-ton-val{font-family:var(--mono);font-size:0.82rem;font-weight:700;color:#0891b2;}
+.bc-hero{text-align:center;padding:16px 0 14px;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin-bottom:14px;position:relative;}
+.bc-hero-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:2px;color:#94a3b8;margin-bottom:4px;}
+.bc-hero-val{font-family:var(--mono);font-size:2.6rem;font-weight:800;color:#0f172a;letter-spacing:-1px;line-height:1;}
+.bc-hero-usd{font-size:0.75rem;color:#64748b;margin-top:4px;font-weight:600;}
+.bc-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;position:relative;}
+.bc-stat-box{border-radius:12px;padding:10px;text-align:center;}
+.bc-stat-tp{background:#eff6ff;border:1px solid #bfdbfe;}
+.bc-stat-tasks{background:#fffbeb;border:1px solid #fde68a;}
+.bc-stat-label{font-size:0.6rem;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;margin-bottom:3px;}
+.bc-stat-val{font-family:var(--mono);font-size:1.1rem;font-weight:800;}
+.bc-stat-tp .bc-stat-val{color:#2563eb;}
+.bc-stat-tasks .bc-stat-val{color:#d97706;}
+.bc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;}
+.bc-btn-withdraw{border-radius:12px;padding:11px;background:linear-gradient(135deg,#ef4444,#dc2626);border:none;color:#fff;font-weight:700;font-size:0.82rem;box-shadow:0 4px 14px rgba(239,68,68,0.25);}
+.bc-btn-refer{border-radius:12px;padding:11px;background:linear-gradient(135deg,#10b981,#059669);border:none;color:#fff;font-weight:700;font-size:0.82rem;box-shadow:0 4px 14px rgba(16,185,129,0.25);}
+
+/* HEADER */
+.app-header{position:fixed;top:0;left:0;right:0;z-index:1000;height:60px;background:linear-gradient(135deg,#0f0f23 0%,#1a1a3e 40%,#252550 100%);border-bottom:1px solid rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 4px 24px rgba(0,0,0,0.5),0 1px 0 rgba(99,102,241,0.2);}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem;color:#e2e8f0;letter-spacing:0.5px;}
+.brand i{color:#818cf8;}
+.brand .t{color:#6366f1;}
+.head-actions{display:flex;gap:8px;}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.22s;font-size:0.95rem;position:relative;}
+.icon-btn:active{transform:scale(0.92);}
+/* Promo — amber/gold */
+#btn-promo{background:linear-gradient(135deg,#f59e0b,#fbbf24);border:none;color:#fff;box-shadow:0 3px 12px rgba(245,158,11,0.4);}
+#btn-promo:hover{background:linear-gradient(135deg,#d97706,#f59e0b);}
+/* History — teal */
+#btn-history{background:linear-gradient(135deg,#6366f1,#818cf8);border:none;color:#fff;box-shadow:0 3px 12px rgba(99,102,241,0.4);}
+#btn-history:hover{background:linear-gradient(135deg,#4f46e5,#6366f1);}
+/* Withdraw/Wallet — primary blue */
+#btn-withdraw{background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.5);color:#fff;}
+#btn-withdraw:hover{background:rgba(255,255,255,0.3);}
+
+/* CONTAINER */
+.container{max-width:600px;margin:0 auto;padding:0 14px;}
+
+/* CARDS */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow);}
+.card-blue{background:linear-gradient(145deg,#0f0f2e 0%,#1a1a4e 30%,#252570 65%,#1e1e5a 100%);border:1px solid rgba(99,102,241,0.35);color:#fff;box-shadow:0 12px 40px rgba(0,0,0,0.6),0 0 0 1px rgba(99,102,241,0.1),inset 0 1px 0 rgba(255,255,255,0.05);}
+.card-blue .lbl{color:rgba(255,255,255,0.8);}
+.card-blue .val{color:#fff;}
+
+/* BALANCE HEADER CARD */
+.bal-header{padding:20px 18px;}
+.user-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.avatar{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+.user-id-pill{font-family:var(--mono);font-size:0.75rem;color:rgba(255,255,255,0.9);background:rgba(0,0,0,0.15);padding:4px 10px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+.bal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.bal-box{border-radius:13px;padding:12px;text-align:center;}
+.bal-box:first-child{background:linear-gradient(135deg,rgba(34,211,238,0.15),rgba(34,211,238,0.05));border:1px solid rgba(34,211,238,0.3);}
+.bal-box:last-child{background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));border:1px solid rgba(245,158,11,0.3);}
+.bal-lbl{font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;opacity:0.85;margin-bottom:3px;}
+.bal-num{font-family:var(--mono);font-size:1.45rem;font-weight:800;}
+.bal-box:first-child .bal-num{color:#67e8f9;}
+.bal-box:last-child .bal-num{color:#fde68a;}
+
+/* SECTION TITLE */
+.sec-title{font-size:0.88rem;font-weight:800;color:rgba(255,255,255,0.5);margin-bottom:14px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:1.5px;}
+.sec-title i{color:#6366f1;font-size:0.88rem;}
+
+/* TASK CARDS */
+.task-card{background:#111128;border:1px solid rgba(99,102,241,0.2);border-radius:14px;padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:0.2s;box-shadow:0 2px 12px rgba(0,0,0,0.3);}
+.task-card:hover{border-color:rgba(99,102,241,0.5);box-shadow:0 4px 20px rgba(99,102,241,0.2);}
+.t-icon{width:42px;height:42px;border-radius:12px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:#818cf8;flex-shrink:0;}
+.t-info{flex:1;}
+.t-name{font-size:0.92rem;font-weight:700;color:#e2e8f0;}
+.t-reward{font-size:0.75rem;color:#818cf8;font-weight:600;margin-top:2px;}
+.t-limit{font-size:0.68rem;color:#94a3b8;margin-top:1px;}
+
+/* BUTTONS */
+.btn{padding:12px 20px;border:none;border-radius:12px;font-family:var(--font);font-weight:700;font-size:0.88rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:all 0.15s ease;letter-spacing:0.3px;position:relative;top:0;}
+.btn:active{transform:scale(0.95) translateY(2px);box-shadow:none!important;}
+.btn-primary{background:linear-gradient(160deg,#818cf8 0%,#6366f1 40%,#4338ca 100%);color:#fff;box-shadow:0 6px 0 #3730a3,0 8px 16px rgba(99,102,241,0.4);}
+.btn-primary:active{box-shadow:0 2px 0 #3730a3!important;}
+.btn-accent{background:linear-gradient(160deg,#38bdf8 0%,#0ea5e9 40%,#0284c7 100%);color:#fff;box-shadow:0 6px 0 #0369a1,0 8px 16px rgba(14,165,233,0.4);}
+.btn-accent:active{box-shadow:0 2px 0 #0369a1!important;}
+.btn-outline{background:transparent;border:1.5px solid rgba(99,102,241,0.5);color:#818cf8;box-shadow:0 4px 0 rgba(99,102,241,0.2);}
+.btn-outline:active{box-shadow:0 1px 0 rgba(99,102,241,0.2)!important;}
+.btn-green{background:linear-gradient(160deg,#34d399 0%,#10b981 40%,#059669 100%);color:#fff;box-shadow:0 6px 0 #047857,0 8px 16px rgba(16,185,129,0.4);}
+.btn-green:active{box-shadow:0 2px 0 #047857!important;}
+.btn-gold{background:linear-gradient(160deg,#fcd34d 0%,#f59e0b 40%,#d97706 100%);color:#1a1a2e;box-shadow:0 6px 0 #b45309,0 8px 16px rgba(245,158,11,0.4);}
+.btn-gold:active{box-shadow:0 2px 0 #b45309!important;}
+.btn-disabled{background:#2d2d50!important;color:#64748b!important;box-shadow:none!important;cursor:not-allowed;border:none!important;}
+.btn-full{width:100%;}
+
+/* CREATE TASK SHAPE BUTTON */
+.create-task-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 20px;background:linear-gradient(135deg,#1e1b4b,#312e81,#3730a3);border:1px solid rgba(99,102,241,0.4);border-radius:16px;color:#e2e8f0;font-family:var(--font);font-weight:800;font-size:0.95rem;cursor:pointer;width:100%;margin-bottom:14px;box-shadow:0 6px 24px rgba(0,0,0,0.4);transition:0.2s;position:relative;overflow:hidden;}
+.create-task-btn::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.15) 0%,transparent 60%);pointer-events:none;}
+.create-task-btn:active{transform:scale(0.98);}
+.create-task-icon{width:36px;height:36px;background:rgba(99,102,241,0.3);border:1px solid rgba(99,102,241,0.4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#818cf8;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0d0d20;border-top:1px solid rgba(99,102,241,0.2);display:flex;padding:8px 0 16px;z-index:1000;box-shadow:0 -4px 20px rgba(0,0,0,0.5);}
+.b-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-muted);font-size:0.62rem;font-weight:700;text-transform:uppercase;cursor:pointer;transition:0.2s;}
+.b-nav-item i{font-size:1.2rem;}
+.b-nav-item.active{color:#818cf8;text-shadow:0 0 12px rgba(129,140,248,0.5);}
+.b-nav-item.active i{transform:translateY(-2px);}
+
+/* SECTIONS */
+.content-section{display:none;animation:slideIn 0.25s ease;}
+.content-section.active{display:block;}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* MODALS */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.show{display:flex;}
+.modal-box{background:#13132e;border:1px solid rgba(99,102,241,0.3);border-radius:24px;width:100%;max-width:360px;padding:24px;text-align:center;position:relative;box-shadow:0 24px 64px rgba(0,0,0,0.7);animation:popModal 0.35s cubic-bezier(0.175,0.885,0.32,1.275);max-height:88vh;overflow-y:auto;}
+.modal-title{font-size:1.15rem;font-weight:800;color:#e2e8f0;margin-bottom:6px;}
+.modal-sub{font-size:0.82rem;color:#94a3b8;margin-bottom:18px;}
+.input-field{width:100%;background:#1a1a35;border:1.5px solid #3d3d70;padding:13px 14px;border-radius:12px;color:#e2e8f0;font-family:var(--font);font-size:0.9rem;margin-bottom:12px;outline:none;transition:0.2s;}
+.input-field::placeholder{color:#64748b;}
+.input-field:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,0.15);}
+.info-box{background:rgba(99,102,241,0.1);border:1.5px solid rgba(99,102,241,0.3);border-radius:12px;padding:12px 14px;font-size:0.8rem;color:#cbd5e1;line-height:1.8;text-align:left;margin-bottom:14px;}
+.info-box b{color:#818cf8;}
+
+@keyframes popModal{from{transform:scale(0.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* TASK TYPE BUTTONS */
+.task-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.task-type-btn{padding:14px 10px;background:#1a1a35;border:1.5px solid #3d3d70;border-radius:14px;text-align:center;cursor:pointer;transition:0.2s;}
+.task-type-btn:hover,.task-type-btn.active{background:rgba(99,102,241,0.15);border-color:#6366f1;}
+.task-type-btn i{font-size:1.5rem;color:#818cf8;display:block;margin-bottom:5px;}
+.task-type-btn span{font-size:0.78rem;font-weight:700;color:#e2e8f0;}
+
+/* REFER STATS */
+.refer-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.refer-stat-box{background:rgba(99,102,241,0.1);border:1.5px solid rgba(99,102,241,0.3);border-radius:12px;padding:10px;text-align:center;}
+.refer-stat-val{font-family:var(--mono);font-size:1.2rem;font-weight:800;color:#818cf8;}
+.refer-stat-label{font-size:0.62rem;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px;}
+
+/* PENDING TAG */
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;}
+.status-pending{background:#3d2800;color:#fbbf24;}
+.status-success{background:#052e16;color:#4ade80;}
+.status-failed{background:#2d0a0a;color:#f87171;}
+
+/* ADS REWARD PILL */
+.reward-pill{display:inline-flex;align-items:center;gap:4px;background:var(--diamond-bg);border:1px solid #a5f3fc;border-radius:20px;padding:3px 10px;font-size:0.72rem;font-weight:700;color:var(--diamond);}
+
+/* LOADER */
+.loader-spin{width:22px;height:22px;border:2.5px solid var(--border-mid);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto;}
+@keyframes spin{100%{transform:rotate(360deg);}}
+
+/* LOCK MODAL */
+.lock-icon{font-size:3.2rem;color:var(--primary);margin-bottom:14px;animation:floatLock 2s infinite alternate;}
+@keyframes floatLock{to{transform:translateY(-7px);}}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+/* PLATFORM FILTER */
+.platform-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
+.platform-pill{flex-shrink:0;padding:6px 13px;border-radius:20px;font-size:0.76rem;font-weight:700;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);color:var(--text-sub);cursor:pointer;transition:0.2s;white-space:nowrap;}
+.platform-pill.active,.platform-pill:hover{background:rgba(99,102,241,0.2);color:#818cf8;border-color:rgba(99,102,241,0.4);}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:30px 20px;color:var(--text-muted);}
+.empty-state i{font-size:2.5rem;opacity:0.4;display:block;margin-bottom:10px;}
+.empty-state p{font-size:0.85rem;}
+
+/* TON ROW */
+.ton-sub-row{background:rgba(255,255,255,0.15);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.78rem;color:rgba(255,255,255,0.85);}
+.ton-sub-row span{font-family:var(--mono);font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH LOADING SCREEN ══ -->
+<div id="splash-screen" style="
+    position:fixed;inset:0;z-index:99999;
+    background:linear-gradient(160deg,#060d1f 0%,#0d1a3a 35%,#091650 65%,#0d2878 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:Outfit,sans-serif;transition:opacity 0.5s ease;
+">
+    <!-- Logo -->
+    <div style="margin-bottom:28px;text-align:center;">
+        <div style="
+            width:80px;height:80px;border-radius:24px;
+            background:linear-gradient(135deg,#1a6ff5,#0ea5e9,#06b6d4);
+            display:flex;align-items:center;justify-content:center;
+            font-size:2.2rem;margin:0 auto 14px;
+            box-shadow:0 8px 32px rgba(26,111,245,0.5);
+            animation:splashPulse 1.5s ease-in-out infinite;
+        ">⚡</div>
+        <div style="font-size:1.7rem;font-weight:800;color:#fff;letter-spacing:-0.5px;">
+            Coinly<span style="color:#0ea5e9;">Task</span>
+        </div>
+        <div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:4px;font-weight:400;">
+            Earn TP. Withdraw Real Money.
+        </div>
+    </div>
+    <!-- Animated loader -->
+    <div style="position:relative;width:56px;height:56px;margin-bottom:24px;">
+        <div style="
+            position:absolute;inset:0;border-radius:50%;
+            border:3px solid rgba(255,255,255,0.1);
+        "></div>
+        <div style="
+            position:absolute;inset:0;border-radius:50%;
+            border:3px solid transparent;
+            border-top-color:#0ea5e9;border-right-color:#1a6ff5;
+            animation:spin 0.9s linear infinite;
+        "></div>
+        <div style="
+            position:absolute;inset:8px;border-radius:50%;
+            border:2px solid transparent;
+            border-bottom-color:#06b6d4;
+            animation:spin 1.4s linear infinite reverse;
+        "></div>
+    </div>
+    <!-- Loading text -->
+    <div id="splash-text" style="font-size:0.8rem;color:rgba(255,255,255,0.45);letter-spacing:1px;text-transform:uppercase;">
+        Loading...
+    </div>
+    <!-- Dots -->
+    <div style="display:flex;gap:6px;margin-top:16px;">
+        <div style="width:6px;height:6px;border-radius:50%;background:#1a6ff5;animation:dotPulse 1.2s ease-in-out 0s infinite;"></div>
+        <div style="width:6px;height:6px;border-radius:50%;background:#0ea5e9;animation:dotPulse 1.2s ease-in-out 0.2s infinite;"></div>
+        <div style="width:6px;height:6px;border-radius:50%;background:#06b6d4;animation:dotPulse 1.2s ease-in-out 0.4s infinite;"></div>
+    </div>
+</div>
+<style>
+@keyframes splashPulse{0%,100%{transform:scale(1);box-shadow:0 8px 32px rgba(26,111,245,0.5);}50%{transform:scale(1.06);box-shadow:0 12px 40px rgba(26,111,245,0.7);}}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:0.5;}50%{transform:scale(1.5);opacity:1;}}
+</style>
+
+<header class="app-header">
+    <div class="brand"><i class="fas fa-bolt"></i> Coinly<span class="t">Task</span></div>
+    <div class="head-actions">
+        <div class="icon-btn" id="btn-history" title="History"><i class="fas fa-clock-rotate-left"></i></div>
+        <!-- Hidden triggers for modal compatibility -->
+        <div id="btn-refer" style="display:none;"></div>
+        <div id="btn-withdraw" style="display:none;"></div>
+        <div id="btn-promo" style="display:none;"></div>
+    </div>
+</header>
+
+<main class="container">
+
+<!-- ══ HOME / TASKS SECTION ══ -->
+<section id="sec-tasks" class="content-section active">
+
+    <!-- ── Hero balance banner (matches Dice purple style) ── -->
+    <div style="background:linear-gradient(135deg,#1e0a4a 0%,#3b0764 40%,#6d28d9 80%,#a855f7 100%);padding:22px 18px 26px;border-radius:0 0 24px 24px;margin-bottom:14px;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:radial-gradient(circle,rgba(168,85,247,0.25) 0%,transparent 70%);pointer-events:none;"></div>
+        <!-- User row -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:42px;height:42px;border-radius:14px;background:rgba(168,85,247,0.25);border:1.5px solid rgba(168,85,247,0.5);display:flex;align-items:center;justify-content:center;font-size:1.2rem;">
+                    <i class="fas fa-user-astronaut" style="color:#c4b5fd;"></i>
+                </div>
+                <div>
+                    <div style="font-weight:800;font-size:0.9rem;color:#f1f5f9;margin-bottom:3px;">My Wallet</div>
+                    <div class="user-id-pill" id="uid-display" style="background:rgba(0,0,0,0.25);border:1px solid rgba(168,85,247,0.3);color:rgba(255,255,255,0.85);font-size:0.7rem;cursor:pointer;">
+                        <i class="fas fa-hashtag" style="color:#a78bfa;"></i> ID: <span id="uid-val">...</span> <i class="fas fa-copy" style="font-size:0.55rem;opacity:0.6;"></i>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:0.58rem;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Tasks Done</div>
+                <div style="font-family:var(--mono);font-size:1rem;font-weight:800;color:#fbbf24;" id="tasks-done-count">0</div>
+            </div>
+        </div>
+        <!-- TP balance hero -->
+        <div style="text-align:center;margin-bottom:4px;">
+            <div style="font-size:0.62rem;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:2px;margin-bottom:4px;">Total TP Balance</div>
+            <div style="font-family:var(--mono);font-size:2.8rem;font-weight:800;color:#fff;letter-spacing:-1px;line-height:1;" id="bal-diamond">0</div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:5px;" id="bal-usdt">≈ $0.00 USDT</div>
+        </div>
+    </div>
+
+    <div style="padding:0 2px;">
+
+        <!-- ── 4 Quick Action Cards ── -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+
+            <!-- 1. Refer -->
+            <div id="home-refer-card" style="background:#1a1a35;border:1.5px solid rgba(16,185,129,0.35);border-radius:18px;padding:16px 14px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 2px 12px rgba(0,0,0,0.3);"
+                 onclick="document.getElementById('btn-refer').click()">
+                <div style="width:38px;height:38px;border-radius:12px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:10px;">
+                    <i class="fas fa-user-plus" style="color:#4ade80;"></i>
+                </div>
+                <div style="font-weight:800;font-size:0.82rem;color:#f1f5f9;margin-bottom:2px;">Refer & Earn</div>
+                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.4;">Invite friends<br>earn TP rewards</div>
+                <div style="margin-top:8px;font-size:0.65rem;font-weight:700;color:#4ade80;background:rgba(16,185,129,0.1);padding:3px 8px;border-radius:20px;display:inline-block;">+50~230 TP</div>
+            </div>
+
+            <!-- 2. Promo Code -->
+            <div style="background:#1a1a35;border:1.5px solid rgba(245,158,11,0.35);border-radius:18px;padding:16px 14px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 2px 12px rgba(0,0,0,0.3);"
+                 onclick="document.getElementById('btn-promo').click()">
+                <div style="width:38px;height:38px;border-radius:12px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:10px;">
+                    <i class="fas fa-ticket-alt" style="color:#fbbf24;"></i>
+                </div>
+                <div style="font-weight:800;font-size:0.82rem;color:#f1f5f9;margin-bottom:2px;">Promo Code</div>
+                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.4;">Redeem a code<br>for bonus TP</div>
+                <div style="margin-top:8px;font-size:0.65rem;font-weight:700;color:#fbbf24;background:rgba(245,158,11,0.1);padding:3px 8px;border-radius:20px;display:inline-block;">Bonus TP</div>
+            </div>
+
+            <!-- 3. Withdraw -->
+            <div style="background:#1a1a35;border:1.5px solid rgba(239,68,68,0.35);border-radius:18px;padding:16px 14px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 2px 12px rgba(0,0,0,0.3);"
+                 onclick="document.getElementById('btn-withdraw').click()">
+                <div style="width:38px;height:38px;border-radius:12px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:10px;">
+                    <i class="fas fa-arrow-up-from-bracket" style="color:#f87171;"></i>
+                </div>
+                <div style="font-weight:800;font-size:0.82rem;color:#f1f5f9;margin-bottom:2px;">Withdraw</div>
+                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.4;">Cash out your<br>TP earnings</div>
+                <div style="margin-top:8px;font-size:0.65rem;font-weight:700;color:#f87171;background:rgba(239,68,68,0.1);padding:3px 8px;border-radius:20px;display:inline-block;">Min 1000 TP</div>
+            </div>
+
+            <!-- 4. Tasks -->
+            <div style="background:#1a1a35;border:1.5px solid rgba(99,102,241,0.35);border-radius:18px;padding:16px 14px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 2px 12px rgba(0,0,0,0.3);"
+                 id="home-tasks-card">
+                <div style="width:38px;height:38px;border-radius:12px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:10px;">
+                    <i class="fas fa-clipboard-check" style="color:#818cf8;"></i>
+                </div>
+                <div style="font-weight:800;font-size:0.82rem;color:#f1f5f9;margin-bottom:2px;">Tasks</div>
+                <div style="font-size:0.68rem;color:#94a3b8;line-height:1.4;">Complete tasks<br>earn 10 TP each</div>
+                <div style="margin-top:8px;font-size:0.65rem;font-weight:700;color:#818cf8;background:rgba(99,102,241,0.1);padding:3px 8px;border-radius:20px;display:inline-block;">+10 TP/task</div>
+            </div>
+        </div>
+
+        <!-- ── Stats Row ── -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;">
+            <div style="background:#1a1a35;border:1.5px solid rgba(99,102,241,0.2);border-radius:14px;padding:12px 8px;text-align:center;">
+                <div style="font-size:0.58rem;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:3px;">Total TP</div>
+                <div style="font-family:var(--mono);font-size:0.95rem;font-weight:800;color:#a78bfa;" id="bal-diamond-2">0</div>
+            </div>
+            <div style="background:#1a1a35;border:1.5px solid rgba(99,102,241,0.2);border-radius:14px;padding:12px 8px;text-align:center;">
+                <div style="font-size:0.58rem;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:3px;">Invites</div>
+                <div style="font-family:var(--mono);font-size:0.95rem;font-weight:800;color:#4ade80;" id="home-total-invites">0</div>
+            </div>
+            <div style="background:#1a1a35;border:1.5px solid rgba(99,102,241,0.2);border-radius:14px;padding:12px 8px;text-align:center;">
+                <div style="font-size:0.58rem;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:3px;">Ref Income</div>
+                <div style="font-family:var(--mono);font-size:0.95rem;font-weight:800;color:#fbbf24;" id="home-ref-earned">0</div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══ DEDICATED TASKS SECTION (separate from Home) ══ -->
+<section id="sec-tasklist" class="content-section">
+
+    <!-- Purple banner header — same style family as Dice section -->
+    <div style="background:linear-gradient(135deg,#1e0a4a 0%,#3b0764 40%,#6d28d9 80%,#a855f7 100%);border-radius:20px;padding:20px 18px;margin-bottom:16px;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:radial-gradient(circle,rgba(168,85,247,0.25) 0%,transparent 70%);pointer-events:none;"></div>
+        <div style="font-size:2.2rem;margin-bottom:6px;">📋</div>
+        <div style="font-weight:800;font-size:1.3rem;color:#fff;margin-bottom:4px;">Available Tasks</div>
+        <div style="font-size:0.78rem;color:rgba(255,255,255,0.75);">Complete tasks below • Earn TP instantly</div>
+    </div>
+
+    <!-- Filter pills -->
+    <div class="platform-row" style="margin-bottom:14px;">
+        <div class="platform-pill active" data-filter="all">All</div>
+        <div class="platform-pill" data-filter="telegram_channel"><i class="fab fa-telegram-plane"></i> Channel</div>
+        <div class="platform-pill" data-filter="telegram_group"><i class="fas fa-users"></i> Group</div>
+        <div class="platform-pill" data-filter="telegram_bot"><i class="fas fa-robot"></i> Bot</div>
+        <div class="platform-pill" data-filter="social"><i class="fas fa-play"></i> Social</div>
+    </div>
+
+    <div id="task-list-container"></div>
+</section>
+
+<!-- ══ ADS SECTION ══ -->
+<section id="sec-ads" class="content-section">
+
+    <!-- Balance + daily summary mini card — emerald theme -->
+    <div style="background:linear-gradient(135deg,#065f46 0%,#059669 40%,#10b981 80%,#34d399 100%);border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 8px 28px rgba(16,185,129,0.4);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div>
+                <div style="font-size:0.7rem;opacity:0.75;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;color:rgba(255,255,255,0.8);">💎 TP Balance</div>
+                <div style="font-family:var(--mono);font-size:1.8rem;font-weight:800;color:#fff;" id="ads-bal-diamond">0</div>
+                <div style="font-size:0.7rem;color:rgba(255,255,255,0.7);margin-top:2px;" id="ads-bal-usdt">≈ $0.00 USDT</div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:0.7rem;opacity:0.75;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;color:rgba(255,255,255,0.8);">Today's Max</div>
+                <div style="font-family:var(--mono);font-size:1.1rem;font-weight:800;color:#fff;opacity:0.9;">+675 TP</div>
+            </div>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,0.2);margin-bottom:10px;"></div>
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.75);text-align:center;">Watch all ads daily to maximize earnings 🎯</div>
+    </div>
+
+    <h2 class="sec-title" style="color:#059669;"><i class="fas fa-play-circle" style="color:#10b981;"></i> Watch Ads & Earn TP</h2>
+
+    <!-- AdsGram Special: 30 TP / 5 limit -->
+    <div class="task-card" style="border-color:#92400e;background:linear-gradient(135deg,#2d1a00 0%,#1a1200 100%);">
+        <div class="t-icon" style="background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4);color:#fbbf24;width:46px;height:46px;font-size:1.2rem;"><i class="fas fa-star"></i></div>
+        <div class="t-info">
+            <div class="t-name" style="display:flex;align-items:center;gap:6px;">AdsGram Special <span style="background:#f59e0b;color:#fff;font-size:0.58rem;font-weight:800;padding:2px 7px;border-radius:20px;">2× REWARD</span></div>
+            <div style="margin-top:4px;display:flex;align-items:center;gap:6px;">
+                <span class="reward-pill" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;"><i class="fas fa-gem"></i> +25 TP per view</span>
+            </div>
+            <div class="t-limit" id="limit-ad2" style="margin-top:4px;">0/5 today</div>
+        </div>
+        <button class="btn btn-gold" style="padding:9px 16px;font-size:0.82rem;border-radius:11px;flex-shrink:0;" id="btn-ad2">Watch</button>
+    </div>
+
+    <!-- AdsGram Daily: 15 TP / 10 limit -->
+    <div class="task-card">
+        <div class="t-icon" style="width:46px;height:46px;font-size:1.2rem;"><i class="fas fa-film"></i></div>
+        <div class="t-info">
+            <div class="t-name">AdsGram Daily</div>
+            <div style="margin-top:4px;"><span class="reward-pill"><i class="fas fa-gem"></i> +10 TP per view</span></div>
+            <div class="t-limit" id="limit-ad1" style="margin-top:4px;">0/10 today</div>
+        </div>
+        <button class="btn btn-primary" style="padding:9px 16px;font-size:0.82rem;border-radius:11px;flex-shrink:0;" id="btn-ad1">Watch</button>
+    </div>
+
+    <!-- Monetag: 10 TP / 10 limit -->
+    <div class="task-card">
+        <div class="t-icon" style="background:#ecfdf5;border-color:#6ee7b7;color:#059669;width:46px;height:46px;font-size:1.2rem;"><i class="fas fa-ad"></i></div>
+        <div class="t-info">
+            <div class="t-name">Monetag Ad</div>
+            <div style="margin-top:4px;"><span class="reward-pill" style="background:#f0fdf4;border-color:#86efac;color:#16a34a;"><i class="fas fa-gem"></i> +15 TP per view</span></div>
+            <div class="t-limit" id="limit-ad3" style="margin-top:4px;">0/15 today</div>
+        </div>
+        <button class="btn btn-accent" style="padding:9px 16px;font-size:0.82rem;border-radius:11px;flex-shrink:0;" id="btn-ad3">Watch</button>
+    </div>
+
+    <!-- Giga Pub: 10 TP / 10 limit -->
+    <div class="task-card">
+        <div class="t-icon" style="background:#fdf4ff;border-color:#e9d5ff;color:#7c3aed;width:46px;height:46px;font-size:1.2rem;"><i class="fas fa-photo-video"></i></div>
+        <div class="t-info">
+            <div class="t-name">Giga Pub Ad</div>
+            <div style="margin-top:4px;"><span class="reward-pill" style="background:#fdf4ff;border-color:#e9d5ff;color:#7c3aed;"><i class="fas fa-gem"></i> +15 TP per view</span></div>
+            <div class="t-limit" id="limit-ad4" style="margin-top:4px;">0/15 today</div>
+        </div>
+        <button class="btn" style="padding:9px 16px;font-size:0.82rem;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:none;box-shadow:0 4px 12px rgba(124,58,237,0.3);" id="btn-ad4">Watch</button>
+    </div>
+
+    <!-- Lootbox Section -->
+    <div class="card" style="margin-top:16px;border:2px solid #312e81;border-radius:18px;padding:18px;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-20px;right:-20px;font-size:5rem;opacity:0.06;">🎁</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span style="font-size:1.3rem;">🎁</span>
+            <div style="font-weight:800;font-size:1rem;">Lootbox</div>
+        </div>
+        <div style="font-size:0.72rem;color:rgba(255,255,255,0.65);margin-bottom:14px;line-height:1.6;">Ad earnings are stored here. Collect <b style="color:#fbbf24;">min 300 TP</b> then claim to main balance. Max <b style="color:#fbbf24;">2x per day</b>.</div>
+        <!-- Balance display -->
+        <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 16px;margin-bottom:10px;">
+            <div>
+                <div style="font-size:0.65rem;opacity:0.5;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;">Lootbox Balance</div>
+                <div style="font-family:var(--mono);font-size:2rem;font-weight:800;color:#fbbf24;" id="lootbox-balance">0.00</div>
+                <div style="font-size:0.68rem;opacity:0.5;margin-top:2px;">💎 TP</div>
+            </div>
+            <div style="font-size:2.8rem;">🎁</div>
+        </div>
+        <!-- Progress bar to 300 TP -->
+        <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:rgba(255,255,255,0.5);margin-bottom:4px;">
+                <span id="lootbox-progress-text">0 / 300 TP to claim</span>
+                <span id="lootbox-claims-left" style="color:#fbbf24;"></span>
+            </div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:99px;height:6px;overflow:hidden;">
+                <div id="lootbox-progress-bar" style="height:100%;border-radius:99px;background:linear-gradient(90deg,#fbbf24,#f59e0b);width:0%;transition:width 0.4s;"></div>
+            </div>
+        </div>
+        <!-- Claim button -->
+        <button id="btn-lootbox-claim" class="btn" style="width:100%;padding:13px;border-radius:13px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1a1a2e;font-weight:800;font-size:0.9rem;border:none;box-shadow:0 4px 16px rgba(251,191,36,0.35);opacity:0.5;cursor:not-allowed;" disabled>
+            🎁 Claim to Main Balance
+        </button>
+        <div style="font-size:0.65rem;color:rgba(255,255,255,0.35);text-align:center;margin-top:6px;" id="lootbox-timer">Watch ads to earn here</div>
+    </div>
+
+    <!-- Adexium Banner -->
+    <div id="adexium-banner-container" style="margin-top:14px;min-height:60px;border-radius:14px;overflow:hidden;"></div>
+
+</section>
+
+</main>
+
+<!-- ══ DICE SECTION ══ -->
+<section id="sec-dice" class="content-section" style="padding-bottom:90px;">
+    <!-- Header banner -->
+    <div style="background:linear-gradient(135deg,#3b0764,#6d28d9,#a855f7);padding:22px 18px 26px;border-radius:0 0 22px 22px;margin-bottom:14px;">
+        <div style="font-size:2.2rem;margin-bottom:4px;">🎲</div>
+        <div style="font-size:1.25rem;font-weight:800;color:#fff;">Lucky Dice</div>
+        <div style="font-size:0.76rem;color:rgba(255,255,255,0.7);margin-top:2px;">Roll every 4 hours • Watch 1 ad to roll</div>
+    </div>
+
+    <div style="padding:0 14px;">
+        <!-- Win rates -->
+        <div style="background:#1a1a35;border-radius:18px;border:1.5px solid rgba(99,102,241,0.3);padding:14px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,0.3);">
+            <div style="font-weight:800;font-size:0.82rem;color:#a78bfa;margin-bottom:10px;">🏆 Win Rates</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+                <div style="background:rgba(124,58,237,0.1);border-radius:12px;padding:10px 6px;border:1.5px solid rgba(124,58,237,0.3);">
+                    <div style="font-size:1rem;">⬇️</div>
+                    <div style="font-weight:800;font-size:0.78rem;color:#a78bfa;margin-top:2px;">Under 7</div>
+                    <div style="font-size:0.72rem;color:#c4b5fd;">+30 TP</div>
+                    <div style="font-size:0.62rem;color:#94a3b8;">45% chance</div>
+                </div>
+                <div style="background:rgba(245,158,11,0.1);border-radius:12px;padding:10px 6px;border:1.5px solid rgba(245,158,11,0.3);">
+                    <div style="font-size:1rem;">⭐</div>
+                    <div style="font-weight:800;font-size:0.78rem;color:#fbbf24;margin-top:2px;">Lucky 7</div>
+                    <div style="font-size:0.72rem;color:#fcd34d;">+50 TP</div>
+                    <div style="font-size:0.62rem;color:#94a3b8;">10% chance</div>
+                </div>
+                <div style="background:rgba(16,185,129,0.1);border-radius:12px;padding:10px 6px;border:1.5px solid rgba(16,185,129,0.3);">
+                    <div style="font-size:1rem;">⬆️</div>
+                    <div style="font-weight:800;font-size:0.78rem;color:#4ade80;margin-top:2px;">Over 7</div>
+                    <div style="font-size:0.72rem;color:#86efac;">+30 TP</div>
+                    <div style="font-size:0.62rem;color:#94a3b8;">45% chance</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cooldown -->
+        <div id="dice-cooldown-banner" style="display:none;background:#fef3c7;border:1.5px solid #fcd34d;border-radius:12px;padding:10px 14px;margin-bottom:12px;text-align:center;font-size:0.82rem;color:#92400e;font-weight:600;">
+            ⏳ Next roll in: <span id="dice-cooldown-text">--:--:--</span>
+        </div>
+
+        <!-- Roll area -->
+        <div style="background:#1a1a35;border-radius:22px;border:2px solid rgba(99,102,241,0.3);padding:22px 18px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.4);margin-bottom:12px;">
+            <div id="dice-display" style="font-size:4.5rem;margin-bottom:6px;line-height:1;user-select:none;min-height:80px;display:flex;align-items:center;justify-content:center;">🎲</div>
+            <div id="dice-result-text" style="font-size:0.88rem;font-weight:700;min-height:24px;margin-bottom:18px;color:#94a3b8;"></div>
+            <button id="btn-roll-dice" style="background:linear-gradient(135deg,#4c1d95,#7c3aed,#a855f7);color:#fff;border:none;border-radius:16px;padding:15px;font-size:0.95rem;font-weight:800;cursor:pointer;width:100%;max-width:220px;box-shadow:0 6px 22px rgba(124,58,237,0.45);font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;">
+                <i class="fas fa-dice"></i> Roll Dice
+            </button>
+            <div style="font-size:0.68rem;color:#94a3b8;margin-top:10px;line-height:1.5;">🎯 1 AdsGram ad before each roll &nbsp;|&nbsp; ⏰ Cooldown: 4 hours</div>
+        </div>
+
+        <!-- Stats -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div style="background:#1a1a35;border-radius:14px;border:1.5px solid rgba(99,102,241,0.2);padding:14px;text-align:center;">
+                <div id="dice-total-rolls" style="font-size:1.5rem;font-weight:800;color:#a78bfa;">0</div>
+                <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">Total Rolls</div>
+            </div>
+            <div style="background:#1a1a35;border-radius:14px;border:1.5px solid rgba(99,102,241,0.2);padding:14px;text-align:center;">
+                <div id="dice-total-earned" style="font-size:1.5rem;font-weight:800;color:#4ade80;">0.0</div>
+                <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">💎 Earned (TP)</div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div style="background:#1a1a35;border-radius:16px;border:1.5px solid rgba(99,102,241,0.2);padding:14px;margin-bottom:14px;">
+            <div style="font-weight:800;font-size:0.82rem;color:#cbd5e1;margin-bottom:10px;">📜 Recent Rolls</div>
+            <div id="dice-history" style="font-size:0.78rem;color:#94a3b8;text-align:center;padding:8px 0;">No rolls yet</div>
+        </div>
+    </div>
+</section>
+
+<!-- Bottom Nav (2 items) -->
+<nav class="bottom-nav">
+    <div class="b-nav-item active" data-target="#sec-tasks"><i class="fas fa-house"></i><span>Home</span></div>
+    <div class="b-nav-item" data-target="#sec-tasklist"><i class="fas fa-clipboard-check"></i><span>Tasks</span></div>
+    <div class="b-nav-item" data-target="#sec-ads"><i class="fas fa-play-circle"></i><span>Earn</span></div>
+    <div class="b-nav-item" data-target="#sec-dice"><i class="fas fa-dice" style="color:#a855f7;"></i><span>Dice</span></div>
+</nav>
+
+<!-- ══ MODALS ══ -->
+
+<!-- ALERT MODAL — restored, this is used by showAlert() everywhere in the app -->
+<div class="modal-bg" id="modal-alert">
+    <div class="modal-box" style="max-width:290px;">
+        <i id="alert-icon" class="fas fa-info-circle" style="font-size:2.2rem;color:var(--primary);margin-bottom:12px;display:block;"></i>
+        <div id="alert-title" class="modal-title" style="margin-bottom:6px;">Notice</div>
+        <p id="alert-msg" style="font-size:0.85rem;color:var(--text-sub);margin-bottom:16px;white-space:pre-line;"></p>
+        <button class="btn btn-primary btn-full close-modal">OK</button>
+    </div>
+</div>
+
+<!-- WITHDRAW -->
+<div class="modal-bg" id="modal-withdraw">
+    <div class="modal-box">
+        <i class="fas fa-wallet" style="font-size:2.2rem;color:var(--primary);margin-bottom:8px;display:block;"></i>
+        <div class="modal-title">Withdraw</div>
+        <div id="wd-eligibility-info" style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);border-radius:10px;padding:10px 12px;font-size:0.73rem;color:#a5b4fc;margin-bottom:12px;text-align:left;line-height:1.6;">
+            <b>Requirements:</b><br>
+            ✅ Min 10 tasks completed<br>
+            ✅ Watch 10 ads today<br>
+            ✅ Max 1 withdrawal per day<br>
+            💎 Min: Tonkeeper 1000 TP | Binance 2000 TP
+        </div>
+        <div style="text-align:center;margin-bottom:14px;">
+            <div style="font-family:var(--mono);font-size:1.5rem;font-weight:800;color:#22d3ee;" id="wd-balance">0 TP</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;" id="wd-balance-usdt">≈ $0.000 USDT</div>
+        </div>
+
+        <!-- Method tabs — 2 methods only -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px;">
+            <div class="wd-method-tab active" data-method="tonkeeper" style="padding:10px 6px;border-radius:13px;border:1.5px solid #6366f1;background:rgba(99,102,241,0.15);text-align:center;cursor:pointer;transition:0.2s;">
+                <i class="fas fa-gem" style="font-size:1.1rem;color:#818cf8;display:block;margin-bottom:3px;"></i>
+                <div style="font-weight:800;font-size:0.75rem;color:#e2e8f0;">Tonkeeper</div>
+                <div style="font-size:0.62rem;color:#94a3b8;">Min 1000 TP</div>
+            </div>
+            <div class="wd-method-tab" data-method="binance" style="padding:10px 6px;border-radius:13px;border:1.5px solid #3d3d70;background:#1a1a35;text-align:center;cursor:pointer;transition:0.2s;">
+                <i class="fas fa-university" style="font-size:1.1rem;color:#94a3b8;display:block;margin-bottom:3px;" id="wd-binance-icon"></i>
+                <div style="font-weight:800;font-size:0.75rem;color:#e2e8f0;">Binance UID</div>
+                <div style="font-size:0.62rem;color:#94a3b8;">Min 2000 TP</div>
+            </div>
+        </div>
+
+        <div id="wd-tonkeeper-fields">
+            <label style="font-size:0.75rem;font-weight:700;color:#cbd5e1;display:block;margin-bottom:5px;">TON Wallet Address</label>
+            <input type="text" class="input-field" id="wd-address-ton" placeholder="UQ... or EQ... wallet address">
+            <label style="font-size:0.75rem;font-weight:700;color:#cbd5e1;display:block;margin-bottom:5px;">TP Amount <span style="color:#94a3b8;">(Min 1000)</span></label>
+            <input type="number" class="input-field" id="wd-amount-ton" placeholder="e.g. 1000" min="1000">
+        </div>
+        <div id="wd-binance-fields" style="display:none;">
+            <label style="font-size:0.75rem;font-weight:700;color:#cbd5e1;display:block;margin-bottom:5px;">Binance UID</label>
+            <input type="text" class="input-field" id="wd-address-bnb" placeholder="Your Binance UID (numbers only)">
+            <label style="font-size:0.75rem;font-weight:700;color:#cbd5e1;display:block;margin-bottom:5px;">TP Amount <span style="color:#94a3b8;">(Min 2000)</span></label>
+            <input type="number" class="input-field" id="wd-amount-bnb" placeholder="e.g. 2000" min="2000">
+        </div>
+        <div id="wd-bkash-fields" style="display:none;">
+            <input type="text" class="input-field" id="wd-address-bkash" placeholder="01XXXXXXXXX" style="display:none;">
+            <input type="number" class="input-field" id="wd-amount-bkash" min="99999" style="display:none;">
+        </div>
+
+        <div id="wd-preview" style="background:var(--primary-light);border-radius:11px;padding:10px 13px;font-size:0.82rem;color:var(--text-sub);margin-bottom:14px;display:none;"></div>
+
+        <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline btn-full close-modal">Cancel</button>
+            <button class="btn btn-primary btn-full" id="wd-submit"><i class="fas fa-paper-plane"></i> Withdraw</button>
+        </div>
+        <div style="font-size:0.65rem;color:#94a3b8;text-align:center;margin-top:10px;">⏱️ Processing: 1–24 hours · Max 1 withdraw/day</div>
+    </div>
+</div>
+
+<!-- PROMO CODE -->
+<div class="modal-bg" id="modal-promo">
+    <div class="modal-box">
+        <i class="fas fa-ticket-alt" style="font-size:2.2rem;color:var(--gold);margin-bottom:12px;display:block;"></i>
+        <div class="modal-title">Redeem Code</div>
+        <div class="modal-sub">Enter promo code for bonus TP.</div>
+        <input type="text" class="input-field" id="promo-input" placeholder="Enter promo code">
+        <button class="btn btn-gold btn-full" id="promo-submit" style="margin-bottom:10px;">Redeem Now</button>
+        <button class="btn btn-outline btn-full close-modal">Close</button>
+    </div>
+</div>
+
+<!-- REFER & EARN MODAL -->
+<div class="modal-bg" id="modal-refer">
+    <div class="modal-box">
+        <i class="fas fa-users" style="font-size:2.2rem;color:var(--primary);margin-bottom:12px;display:block;"></i>
+        <div class="modal-title">Refer & Earn</div>
+        <div class="refer-stat-grid" style="margin-bottom:16px;">
+            <div class="refer-stat-box"><div class="refer-stat-val" id="ref-total">0</div><div class="refer-stat-label">Total Refs</div></div>
+            <div class="refer-stat-box"><div class="refer-stat-val" id="ref-valid">0</div><div class="refer-stat-label">Valid Refs</div></div>
+            <div class="refer-stat-box"><div class="refer-stat-val" id="ref-earned">0</div><div class="refer-stat-label">💎 Earned</div></div>
+        </div>
+        <div class="info-box" style="margin-bottom:14px;background:rgba(99,102,241,0.08);border-color:rgba(99,102,241,0.3);text-align:left;line-height:2;">
+            <div style="font-weight:800;color:#818cf8;margin-bottom:6px;">🎁 3-Step Refer Rewards</div>
+            <div>🥇 <b style="color:#4ade80;">+50 TP</b> — Friend joins bot, channel & community</div>
+            <div>🥈 <b style="color:#fbbf24;">+80 TP</b> — Friend completes 10 tasks</div>
+            <div>🥉 <b style="color:#f87171;">+100 TP</b> — Friend watches 20 ads</div>
+            <div style="margin-top:6px;font-size:0.72rem;color:#94a3b8;">Total per referral: <b style="color:#a78bfa;">230 TP</b> · Paid directly to balance</div>
+        </div>
+        <input type="text" class="input-field" id="invite-link" readonly placeholder="Loading...">
+        <div style="display:flex;gap:8px;">
+            <button class="btn btn-outline btn-full" id="invite-copy"><i class="fas fa-copy"></i> Copy</button>
+            <button class="btn btn-primary btn-full" id="invite-share"><i class="fas fa-share-alt"></i> Share</button>
+        </div>
+        <div style="margin-top:10px;">
+            <button class="btn btn-outline btn-full close-modal">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY -->
+<div class="modal-bg" id="modal-history">
+    <div class="modal-box" style="text-align:left;">
+        <div class="modal-title" style="text-align:center;margin-bottom:14px;">Transaction History</div>
+        <div id="history-list" style="max-height:380px;overflow-y:auto;"></div>
+        <button class="btn btn-outline btn-full close-modal" style="margin-top:14px;">Close</button>
+    </div>
+</div>
+
+<!-- JOIN MODAL -->
+<div class="modal-bg" id="modal-join" style="z-index:5000;">
+    <div class="modal-box" style="border-color:var(--primary);padding:26px 20px;">
+        <div style="font-size:2.6rem;margin-bottom:10px;">&#x1F510;</div>
+        <div class="modal-title">Membership Required</div>
+        <div class="modal-sub" style="margin-bottom:18px;font-size:0.82rem;line-height:1.6;">
+            Join our official Channel &amp; Community to use Coinly Task.
+        </div>
+        <a href="https://t.me/coinly_task" target="_blank" style="display:flex;align-items:center;gap:12px;padding:13px 16px;background:linear-gradient(135deg,#1a6ff5,#0ea5e9);border-radius:13px;text-decoration:none;color:#fff;font-weight:700;font-size:0.88rem;box-shadow:0 4px 14px rgba(26,111,245,0.3);margin-bottom:9px;">
+            <div style="width:36px;height:36px;background:rgba(255,255,255,0.2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;"><i class="fab fa-telegram-plane"></i></div>
+            <div style="text-align:left;flex:1;"><div>Step 1 &#x2014; Official Channel</div><div style="font-size:0.7rem;opacity:0.85;font-weight:400;">t.me/coinly_task</div></div>
+            <i class="fas fa-arrow-right" style="opacity:0.8;"></i>
+        </a>
+        <a href="https://t.me/newTon_Gc" target="_blank" style="display:flex;align-items:center;gap:12px;padding:13px 16px;background:linear-gradient(135deg,#0ea5e9,#06b6d4);border-radius:13px;text-decoration:none;color:#fff;font-weight:700;font-size:0.88rem;box-shadow:0 4px 14px rgba(14,165,233,0.3);margin-bottom:16px;">
+            <div style="width:36px;height:36px;background:rgba(255,255,255,0.2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;"><i class="fas fa-users"></i></div>
+            <div style="text-align:left;flex:1;"><div>Step 2 &#x2014; Official Community</div><div style="font-size:0.7rem;opacity:0.85;font-weight:400;">t.me/newTon_Gc</div></div>
+            <i class="fas fa-arrow-right" style="opacity:0.8;"></i>
+        </a>
+        <button class="btn btn-green btn-full" id="btn-verify-join" style="padding:13px;font-size:0.92rem;">
+            <i class="fas fa-check-circle"></i> I've Joined &#x2014; Verify Now
+        </button>
+        <div id="join-error" style="font-size:0.78rem;margin-top:10px;min-height:20px;text-align:center;"></div>
+        <div style="font-size:0.67rem;color:var(--text-muted);margin-top:8px;text-align:center;line-height:1.5;">
+            &#x26A0;&#xFE0F; If you leave the channel or group, this notice will reappear next time.
+        </div>
+    </div>
+</div>
+
+<!-- WELCOME MODAL -->
+<div class="modal-bg" id="modal-welcome" style="z-index:6000;">
+    <div class="modal-box" style="border-color:var(--primary);">
+        <i class="fas fa-gift" style="font-size:3.5rem;color:var(--primary);margin-bottom:14px;display:block;animation:floatLock 2s infinite alternate;"></i>
+        <div class="modal-title">Welcome to Coinly Task! 🎉</div>
+        <div style="background:var(--primary-light);border:1.5px solid var(--border-mid);border-radius:14px;padding:16px;margin:14px 0;">
+            <div style="font-family:var(--mono);font-size:1.8rem;font-weight:800;color:var(--primary);">+5 💎</div>
+            <div style="font-size:0.8rem;color:var(--text-sub);">Welcome Diamond Bonus</div>
+        </div>
+        <button class="btn btn-primary btn-full close-modal">Let's Go! 🚀</button>
+    </div>
+</div>
+
+<!-- WHAT'S NEW MODAL — New user only, shown once -->
+<div class="modal-bg" id="modal-whats-new" style="z-index:6500;">
+    <div class="modal-box" style="border-color:#7c3aed;padding:0;overflow:hidden;max-height:90vh;">
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#0d47d9,#1a6ff5,#0ea5e9);padding:22px 20px 18px;text-align:center;">
+            <div style="font-size:2rem;margin-bottom:6px;">✨</div>
+            <div style="font-size:1.2rem;font-weight:800;color:#fff;" data-i18n="wnTitle">Welcome to CoinlyTask!</div>
+            <div style="font-size:0.78rem;color:rgba(255,255,255,0.8);margin-top:4px;" data-i18n="wnSub">Here's how everything works — read once!</div>
+        </div>
+        <!-- Scrollable body -->
+        <div style="padding:18px;overflow-y:auto;max-height:55vh;">
+            <!-- Tasks -->
+            <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:#eff6ff;border-radius:14px;margin-bottom:10px;border:1.5px solid #bfdbfe;">
+                <div style="width:38px;height:38px;border-radius:10px;background:#1a6ff5;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">✅</div>
+                <div>
+                    <div style="font-weight:800;font-size:0.88rem;color:#1e40af;" data-i18n="wnT1">📋 Tasks Section</div>
+                    <div style="font-size:0.76rem;color:#3b82f6;margin-top:3px;line-height:1.5;" data-i18n="wnT1d">Complete tasks to earn TP. Tap GO → Join → VERIFY → get +10 TP. More tasks = more TP.</div>
+                </div>
+            </div>
+            <!-- Earn/Ads -->
+            <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:#f0fdf4;border-radius:14px;margin-bottom:10px;border:1.5px solid #86efac;">
+                <div style="width:38px;height:38px;border-radius:10px;background:#059669;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">▶️</div>
+                <div>
+                    <div style="font-weight:800;font-size:0.88rem;color:#065f46;" data-i18n="wnT2">🎬 Earn Section (Ads)</div>
+                    <div style="font-size:0.76rem;color:#16a34a;margin-top:3px;line-height:1.5;" data-i18n="wnT2d">Watch ads daily to earn TP. Earnings go to Lootbox. Collect 300 TP minimum then claim to main balance (2x per day).</div>
+                </div>
+            </div>
+            <!-- Dice -->
+            <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:#fdf4ff;border-radius:14px;margin-bottom:10px;border:1.5px solid #e9d5ff;">
+                <div style="width:38px;height:38px;border-radius:10px;background:#7c3aed;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">🎲</div>
+                <div>
+                    <div style="font-weight:800;font-size:0.88rem;color:#6d28d9;" data-i18n="wnT3">🎲 Dice Game</div>
+                    <div style="font-size:0.76rem;color:#7c3aed;margin-top:3px;line-height:1.5;" data-i18n="wnT3d">Roll dice every 4 hours. Watch 1 ad per roll. Win TP: Under 7, Lucky 7, or Over 7.</div>
+                </div>
+            </div>
+            <!-- Withdraw -->
+            <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:#fff7ed;border-radius:14px;margin-bottom:10px;border:1.5px solid #fed7aa;">
+                <div style="width:38px;height:38px;border-radius:10px;background:#f59e0b;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">💸</div>
+                <div>
+                    <div style="font-weight:800;font-size:0.88rem;color:#92400e;" data-i18n="wnT4">💸 Withdraw</div>
+                    <div style="font-size:0.76rem;color:#d97706;margin-top:3px;line-height:1.5;" data-i18n="wnT4d">Need min 10 tasks + 10 ads today + 1x per day. Tonkeeper (1000 TP=0.025 TON) · Binance (2000 TP=$0.10 USDT). Rate: 20K TP=$1.</div>
+                </div>
+            </div>
+            <!-- Refer -->
+            <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:#f0fdf4;border-radius:14px;margin-bottom:10px;border:1.5px solid #6ee7b7;">
+                <div style="width:38px;height:38px;border-radius:10px;background:#10b981;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">👥</div>
+                <div>
+                    <div style="font-weight:800;font-size:0.88rem;color:#065f46;" data-i18n="wnT5">👥 Refer & Earn</div>
+                    <div style="font-size:0.76rem;color:#059669;margin-top:3px;line-height:1.5;" data-i18n="wnT5d">Refer friends and earn TP in 3 steps: +50 TP when they join, +80 TP when they complete 10 tasks, +100 TP when they watch 20 ads. Tap Refer & Earn in the Wallet card.</div>
+                </div>
+            </div>
+            <!-- Create Task -->
+            <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:#eff6ff;border-radius:14px;border:1.5px solid #93c5fd;">
+                <div style="width:38px;height:38px;border-radius:10px;background:#3b82f6;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;">➕</div>
+                <div>
+                    <div style="font-weight:800;font-size:0.88rem;color:#1e40af;" data-i18n="wnT6">➕ Create a Task</div>
+                    <div style="font-size:0.76rem;color:#3b82f6;margin-top:3px;line-height:1.5;" data-i18n="wnT6d">Promote your channel/group. Buy a TON package, admin approves, then it goes live.</div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer button -->
+        <div style="padding:16px 20px;border-top:1px solid var(--border);">
+            <button class="btn btn-primary btn-full" id="btn-whats-new-close" style="border-radius:14px;padding:14px;font-size:0.95rem;" data-i18n="wnBtn">🚀 Got it — Let's Start!</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--                   FIREBASE + APP LOGIC                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<script type="module">
+const tg = window.Telegram.WebApp;
+const TG_INIT_DATA = tg.initData || ''; // sent with every call so the backend can verify it's really this user
+
+// ═══════════════════════════════════════════════════════════════════
+// 🔧 SET THIS ONE LINE after you deploy the backend on Render:
+//    your Render service URL + /api   (example: https://coinly-task-api.onrender.com/api)
+// ═══════════════════════════════════════════════════════════════════
+const API_BASE = "https://coinly-task-api.onrender.com/api";
+
+const _tgUid = () => String(tg.initDataUnsafe?.user?.id || '');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Wake the free Render server early (it sleeps when idle) — costs nothing
+try{ fetch(API_BASE.replace(/\/api$/,'') + '/health', {mode:'no-cors', cache:'no-store'}).catch(()=>{}); }catch(e){}
+
+// ── Error texts (server error code → friendly sentence) ──
+const ERR = {
+    s2s_pending:'Adsgram did not confirm this ad yet. Please try again.',
+    watch_time_too_short:'Watch the full ad to earn the reward.',
+    ad_cooldown:'Wait a few seconds before the next ad.',
+    account_locked:'Your account is under review. Contact support.',
+    ad_token_expired:'The ad took too long. Please try again.',
+    invalid_ad_token:'Ad session is not valid. Please try again.',
+    missing_ad_token:'Ad session is not valid. Please try again.',
+    claimed_too_fast:'Please wait a few more seconds, then tap VERIFY.',
+    not_member:'Join first, then verify!',
+    task_token_already_used:'Already claimed.',
+    invalid_task_token:'Task session expired. Tap GO again.',
+    task_token_expired:'Task session expired. Tap GO again.',
+    missing_task_token:'Tap GO first.',
+    human_check_required:'Please complete the quick human check.',
+};
+const errText = (e, fallback) => ERR[e] || e || fallback || 'Something went wrong. Try again.';
+
+// ── API helpers (every call carries telegramId + initData) ──
+async function apiGet(route, params = {}){
+    const q = new URLSearchParams({ telegramId: currentUser?.id || _tgUid(), initData: TG_INIT_DATA, ...params });
+    return withHuman(async()=>{
+        const r = await fetch(`${API_BASE}/${route}?${q}`);
+        return r.json().catch(()=>({error:'bad_response'}));
+    });
+}
+async function apiPost(route, body = {}){
+    return withHuman(async()=>{
+        const r = await fetch(`${API_BASE}/${route}`, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ telegramId: currentUser?.id || _tgUid(), initData: TG_INIT_DATA, ...body })
+        });
+        return r.json().catch(()=>({error:'bad_response', message:`Server error (${r.status}). Try again in a moment.`}));
+    });
+}
+
+// ── 🧑 Human check ("tap the matching emoji"): the server asks for it now and then, we show it and repeat the SAME request once ──
+let _hcP = null;
+function humanCheck(){
+    if(_hcP) return _hcP;
+    _hcP = new Promise(resolve=>{
+        let tok='', done=false;
+        const ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:20px;';
+        ov.innerHTML = `<div style="background:#fff;border-radius:18px;padding:22px 18px;width:100%;max-width:320px;text-align:center;font-family:Outfit,sans-serif;">
+            <div style="font-weight:800;font-size:1rem;margin-bottom:4px;">🧑 Quick human check</div>
+            <div id="hc-q" style="font-size:0.9rem;color:#475569;margin:8px 0 14px;">...</div>
+            <div id="hc-g" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
+            <div id="hc-msg" style="font-size:0.78rem;color:var(--red,#dc2626);min-height:18px;margin-top:10px;"></div></div>`;
+        document.body.appendChild(ov);
+        const q=ov.querySelector('#hc-q'), g=ov.querySelector('#hc-g'), m=ov.querySelector('#hc-msg');
+        const finish = ok => { if(done) return; done=true; ov.remove(); _hcP=null; resolve(ok); };
+        const show = c => { tok=c.token; q.textContent=c.question; g.innerHTML=c.options.map(e=>`<button data-e="${esc(e)}" style="font-size:1.8rem;padding:10px 0;border-radius:12px;border:2px solid #e2e8f0;background:#f8fafc;">${esc(e)}</button>`).join(''); };
+        const load = async()=>{
+            try{
+                const r = await fetch(`${API_BASE}/human?telegramId=${_tgUid()}&initData=${encodeURIComponent(TG_INIT_DATA)}`);
+                const d = await r.json();
+                if(d.challenge) show(d.challenge); else { m.textContent = d.error==='account_locked' ? 'Account under review' : (d.error||'Failed'); setTimeout(()=>finish(false),1500); }
+            }catch(e){ m.textContent='Network error'; }
+        };
+        g.onclick = async ev=>{
+            const b = ev.target.closest('button'); if(!b) return;
+            g.querySelectorAll('button').forEach(x=>x.disabled=true);
+            try{
+                const r = await fetch(`${API_BASE}/human`, {method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({telegramId:_tgUid(), initData:TG_INIT_DATA, action:'verify', token:tok, answer:b.dataset.e})});
+                const d = await r.json();
+                if(d.ok){ finish(true); return; }
+                if(d.error==='account_locked'){ m.textContent='Account under review'; setTimeout(()=>finish(false),1500); return; }
+                if(d.challenge) show(d.challenge);
+                m.textContent = (d.error==='wrong'||d.error==='too_fast') ? 'Not correct, try again' : '';
+            }catch(e){ m.textContent='Network error'; g.querySelectorAll('button').forEach(x=>x.disabled=false); }
+        };
+        load();
+    });
+    return _hcP;
+}
+async function withHuman(call){
+    let d = await call();
+    if(d && d.error==='human_check_required' && await humanCheck()) d = await call();
+    return d;
+}
+
+// ── Device fingerprint: one account per device (random install id + canvas/screen/timezone hash) ──
+function getOrCreateInstallId(){
+    try{
+        const K='coinly_install_id'; let id=localStorage.getItem(K);
+        if(!id){ id=(crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2))); localStorage.setItem(K,id); }
+        return id;
+    }catch(e){ return 'noid'; }
+}
+async function generateDeviceFingerprint(){
+    try{
+        const parts=[getOrCreateInstallId()];
+        const cv=document.createElement('canvas'), cx=cv.getContext('2d'); cv.width=200; cv.height=50;
+        cx.textBaseline='top'; cx.font='14px Arial'; cx.fillStyle='#f60'; cx.fillRect(0,0,100,20); cx.fillStyle='#069'; cx.fillText('CT-fp',2,15);
+        parts.push(cv.toDataURL(), screen.width+'x'+screen.height+'x'+screen.colorDepth, navigator.language||'', Intl.DateTimeFormat().resolvedOptions().timeZone||'', navigator.hardwareConcurrency||'');
+        const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('|||')));
+        return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }catch(e){ return ''; }
+}
+let _fp = '';
+
+function showBlocked(title, msg, extraHtml){
+    document.body.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;padding:24px;text-align:center;background:#f0f4ff;font-family:Outfit,sans-serif;">
+        <div style="font-size:3rem;margin-bottom:12px;">🚫</div><h3 style="color:#1e293b;margin-bottom:8px;">${esc(title)}</h3>
+        <p style="color:#64748b;font-size:0.9rem;max-width:300px;line-height:1.5;">${esc(msg)}</p>${extraHtml||''}</div>`;
+}
+function showDeviceConflict(d){
+    const left = d.switchesLeft || 0;
+    showBlocked('Device already in use', 'Another Coinly Task account is already using this device. Only one account per device is allowed.' + (d.owner?.name ? `\n\nOwner: ${d.owner.name}` : ''),
+        left > 0 ? `<button id="btn-ip-switch" style="margin-top:18px;padding:12px 22px;border-radius:12px;background:#6366f1;color:#fff;font-weight:700;border:none;">Use THIS account on this device (${left} switch${left>1?'es':''} left)</button>` : '');
+    document.getElementById('btn-ip-switch')?.addEventListener('click', async()=>{
+        const r = await fetch(`${API_BASE}/user`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'ipswitch', telegramId:_tgUid(), initData:TG_INIT_DATA, fp:_fp})}).then(x=>x.json()).catch(()=>({}));
+        if(r.success) location.reload(); else alert(r.error || 'Could not switch. Try again.');
+    });
+}
+
+// Server user → the shape the screens below already use
+function mapUser(u, uid){
+    return {
+        id: uid,
+        diamondBalance: u.tpBalance || 0,
+        lootboxBalance: u.lootboxBalance || 0,
+        lootboxClaimsToday: u.lootboxClaimsToday || 0,
+        completedTasks: [], tasksDone: u.tasksDone || 0,
+        totalInvites: u.totalReferred || 0, validReferrals: u.validReferrals || 0, referralDiamondEarned: u.totalRefEarnedTP || 0,
+        telegramUsername: u.username || '', firstName: u.firstName || '',
+        adsWatchedAd1: u.adsToday?.ad1 || 0, adsWatchedAd2: u.adsToday?.ad2 || 0, adsWatchedAd3: u.adsToday?.ad3 || 0, adsWatchedAd4: u.adsToday?.ad4 || 0,
+        joinVerified: !!u.joinVerified, isBanned: false,
+        _dice: u.dice || {rolls:0, earned:0, lastRollAt:0},
+    };
+}
+let _uiDay = '';
+async function refreshUser(){
+    try{
+        const d = await apiGet('user', {});
+        if(d.success && d.user){ currentUser = mapUser(d.user, currentUser?.id || _tgUid()); _applyDice(); updateUI(); }
+    }catch(e){}
+}
+
+// ── CONSTANTS ──
+const TP_TO_TON           = 0.000025;  // 20000 TP = 0.5 TON
+const TP_TO_USD           = 0.00005;   // 20000 TP = $1 USDT
+const DIAMOND_TO_TON      = TP_TO_TON;
+const DIAMOND_TO_USD      = TP_TO_USD;
+const DIAMOND_TO_BDT      = 0;
+const MIN_WITHDRAW_TONKEEPER = 1000;
+const MIN_WITHDRAW_BINANCE   = 2000;
+const MIN_WITHDRAW_BKASH     = 99999;
+const WITHDRAW_MIN_TASKS     = 10;
+const WITHDRAW_ADS_REQUIRED  = 10;
+
+
+const TASK_REWARD_DIAMOND  = 10;
+// 3-step refer rewards: Step1=50, Step2=80, Step3=100 (paid server-side by lib/refReward.js)
+const REFER_VALID_TASKS = 10;
+const AD_LIMITS = {ad1:10, ad2:5, ad3:15, ad4:15}; // synced with api/ads.js (AD_NETWORKS)
+const AD_DIAMOND_REWARDS = {ad1:10, ad2:25, ad3:15, ad4:15}; // synced with api/ads.js (AD_NETWORKS)
+const AD_MIN_GAP_MS = 7000; // 7s between ads, mirrors COOLDOWN_SECONDS in api/ads.js
+
+let currentUser = null, isAdRunning = false, isSubmitting = false;
+
+// ── HELPERS ──
+function showAlert(title, msg, type='info'){
+    document.getElementById('alert-title').innerText = title;
+    document.getElementById('alert-msg').innerText = msg;
+    const icon = document.getElementById('alert-icon');
+    icon.className = type==='success' ? 'fas fa-check-circle' : type==='error' ? 'fas fa-exclamation-triangle' : 'fas fa-info-circle';
+    icon.style.color = type==='success' ? 'var(--green)' : type==='error' ? 'var(--red)' : 'var(--primary)';
+    document.getElementById('modal-alert').classList.add('show');
+}
+function getToday(){return new Date().toLocaleDateString('en-US',{timeZone:'Asia/Dhaka'});}
+
+// ══════════════════════════════
+// ── DICE GAME LOGIC ──
+// ══════════════════════════════
+const DICE_COOLDOWN_MS = 4 * 60 * 60 * 1000; // 4 hours
+const DICE_EMOJI = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+let _diceRolling = false;
+let _diceHistory = [];
+
+let _diceLast = 0, _diceStats = {r:0, e:0};
+function getDiceLastRoll(){ return _diceLast; }
+function setDiceLastRoll(ms){ _diceLast = ms || Date.now(); }
+function getDiceStats(){ return _diceStats; }
+function saveDiceStats(r,e){ _diceStats = {r,e}; }
+function _applyDice(){
+    const d = currentUser?._dice; if(!d) return;
+    _diceLast = d.lastRollAt || 0; _diceStats = { r: d.rolls || 0, e: d.earned || 0 };
+}
+
+function updateDiceUI(){
+    if(!currentUser) return;
+    const stats = getDiceStats();
+    const el_r = document.getElementById('dice-total-rolls');
+    const el_e = document.getElementById('dice-total-earned');
+    if(el_r) el_r.innerText = stats.r;
+    if(el_e) el_e.innerText = parseFloat(stats.e||0).toFixed(1);
+
+    const since = Date.now() - getDiceLastRoll();
+    const cdBanner = document.getElementById('dice-cooldown-banner');
+    const rollBtn  = document.getElementById('btn-roll-dice');
+    if(since < DICE_COOLDOWN_MS){
+        const rem = DICE_COOLDOWN_MS - since;
+        const h = Math.floor(rem/3600000);
+        const m = Math.floor((rem%3600000)/60000);
+        const s = Math.floor((rem%60000)/1000);
+        if(cdBanner){ cdBanner.style.display='block'; document.getElementById('dice-cooldown-text').innerText=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+        if(rollBtn){ rollBtn.disabled=true; rollBtn.style.opacity='0.5'; rollBtn.innerHTML='<i class="fas fa-clock"></i> Cooldown active'; }
+    } else {
+        if(cdBanner) cdBanner.style.display='none';
+        if(rollBtn){ rollBtn.disabled=false; rollBtn.style.opacity='1'; rollBtn.innerHTML='<i class="fas fa-dice"></i> Roll Dice'; }
+    }
+}
+
+// Auto-update cooldown every second when dice tab is visible
+setInterval(()=>{
+    if(document.getElementById('sec-dice')?.classList.contains('active')) updateDiceUI();
+}, 1000);
+
+async function rollDice(){
+    if(_diceRolling || !currentUser) return;
+    if(Date.now() - getDiceLastRoll() < DICE_COOLDOWN_MS){
+        showAlert('Cooldown','Please wait for the timer to finish.','error'); return;
+    }
+
+    const rollBtn = document.getElementById('btn-roll-dice');
+    const diceEl  = document.getElementById('dice-display');
+    const resEl   = document.getElementById('dice-result-text');
+    rollBtn.disabled = true;
+    rollBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading Ad...';
+    _diceRolling = true;
+    const reset = ()=>{ rollBtn.disabled = false; rollBtn.innerHTML = '<i class="fas fa-dice"></i> Roll Dice'; _diceRolling = false; updateDiceUI(); };
+
+    // 1) Server checks the 4-hour cooldown FIRST (so nobody watches an ad for nothing) and hands out a signed start token
+    let tok, t0;
+    try{
+        const s = await apiPost('game', { action:'diceStart' });
+        if(!s.success){
+            if(s.retryInMs) setDiceLastRoll(Date.now() - (DICE_COOLDOWN_MS - s.retryInMs));
+            throw new Error(errText(s.error, 'Cannot roll right now.'));
+        }
+        tok = s; t0 = Date.now();
+    }catch(e){
+        showAlert('Unavailable', e.message || 'Try again in a moment.', 'error');
+        reset(); return;
+    }
+
+    // 2) Show AdsGram Special ad before the roll — must genuinely complete, no fail-open
+    try{
+        await makeAdsgramCall('35170')();
+    }catch(adErr){
+        const msg = (adErr?.message||'').toLowerCase();
+        if(msg.includes('click_required')) showAlert('Ad Not Completed','Watch the full ad till the end to roll. Try again!','error');
+        else showAlert('Skipped','Watch the full ad to roll dice.','error');
+        reset(); return;
+    }
+
+    rollBtn.innerHTML = '<i class="fas fa-dice"></i> Rolling...';
+
+    // 3) The SERVER rolls the dice and pays — the app only shows the result
+    await sleep(Math.max(0, 6300 - (Date.now() - t0)));
+    let out = null, lastErr = '';
+    for(let i=0; i<4 && !out; i++){
+        let d;
+        try{ d = await apiPost('game', { action:'dice', startTime:tok.startTime, signature:tok.signature }); }
+        catch(e){ lastErr = 'Network error. Try again.'; break; }
+        if(d.success){ out = d; break; }
+        if(d.error === 's2s_pending'){ await sleep(2000); continue; }
+        lastErr = errText(d.error, 'Could not roll.'); break;
+    }
+    if(!out){
+        showAlert('Failed', lastErr || errText('s2s_pending'), 'error');
+        reset(); return;
+    }
+
+    // Shake animation, then show the real result
+    let ticks = 0;
+    const shaker = setInterval(()=>{
+        if(diceEl) diceEl.innerText = DICE_EMOJI[Math.floor(Math.random()*6)] + ' ' + DICE_EMOJI[Math.floor(Math.random()*6)];
+        if(++ticks >= 10){ clearInterval(shaker); finalizeRoll(); }
+    }, 120);
+
+    function finalizeRoll(){
+        if(diceEl) diceEl.innerText = DICE_EMOJI[out.d1-1] + ' ' + DICE_EMOJI[out.d2-1];
+        let msg, color;
+        if(out.type==='lucky'){ msg=`⭐ Lucky 7! +${out.reward} TP 💎`; color='#d97706'; }
+        else if(out.type==='under'){ msg=`⬇️ Under 7 (${out.sum}) +${out.reward} TP 💎`; color='#7c3aed'; }
+        else { msg=`⬆️ Over 7 (${out.sum}) +${out.reward} TP 💎`; color='#16a34a'; }
+        if(resEl){ resEl.innerText=msg; resEl.style.color=color; }
+
+        currentUser.diamondBalance = out.balance;
+        setDiceLastRoll(out.lastRollAt);
+        saveDiceStats(out.rolls, out.earned);
+        updateUI();
+        showAlert('🎲 Result!', msg, 'success');
+
+        _diceHistory.unshift({sum:out.sum, reward:out.reward, type:out.type, t:new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})});
+        if(_diceHistory.length>5) _diceHistory.pop();
+        const histEl = document.getElementById('dice-history');
+        if(histEl) histEl.innerHTML = _diceHistory.map(h=>{
+            const ic = h.type==='lucky'?'⭐':h.type==='under'?'⬇️':'⬆️';
+            const cl = h.type==='lucky'?'#d97706':h.type==='under'?'#7c3aed':'#16a34a';
+            return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.75rem;"><span>${ic} Sum: <b>${h.sum}</b></span><span style="color:${cl};font-weight:700;">+${h.reward} TP 💎</span><span style="color:var(--text-muted);">${h.t}</span></div>`;
+        }).join('');
+
+        reset();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+    document.getElementById('btn-roll-dice')?.addEventListener('click', rollDice);
+});
+
+// ── INIT APP ──
+async function initApp(){
+    if(!tg.initDataUnsafe?.user) return document.body.innerHTML='<h3 style="text-align:center;margin-top:50px;color:#333;font-family:Outfit,sans-serif;">Open in Telegram.</h3>';
+    tg.ready(); tg.expand(); tg.setHeaderColor('#ffffff');
+    const u = tg.initDataUnsafe.user, uid = String(u.id);
+    const sp = tg.initDataUnsafe.start_param;
+    _fp = await generateDeviceFingerprint();
+
+    // ── Open the account on the server (creates it the first time, applies the referral link) ──
+    let apiData = null, netFail = false;
+    try{
+        const res = await fetch(`${API_BASE}/user`, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+                telegramId: uid,
+                initData:   TG_INIT_DATA,
+                firstName:  u.first_name || '',
+                username:   u.username   || '',
+                referCode:  (sp && sp !== uid) ? sp : null,
+                fp:         _fp,
+            })
+        });
+        apiData = await res.json().catch(()=>({}));
+        if(res.status === 403 && /banned/i.test(apiData?.error||'')) apiData = { blocked:true };
+    }catch(e){ netFail = true; console.warn('[initApp] API failed:', e.message); }
+
+    if(apiData?.blocked){
+        return showBlocked('Account Banned', 'Your account has been banned. Contact support if you think this is a mistake.');
+    }
+    if(apiData?.conflict){ hideSplash(); return showDeviceConflict(apiData); }
+    if(!apiData?.user){
+        // Server asleep / unreachable: do NOT open an empty app (every claim would fail). Say it clearly and retry.
+        hideSplash();
+        return showBlocked(netFail ? 'Server is waking up' : 'Could not open your account',
+            netFail ? 'The server was sleeping. Please wait a few seconds and try again.' : (apiData?.error || 'Please try again in a moment.'),
+            '<button onclick="location.reload()" style="margin-top:18px;padding:12px 26px;border-radius:12px;background:#6366f1;color:#fff;font-weight:700;border:none;">Try again</button>');
+    }
+
+    currentUser = mapUser(apiData.user, uid);
+    _applyDice();
+    _uiDay = getToday();
+
+    // Show What's New for brand new users
+    if(apiData.isNew) maybeShowWhatsNew();
+
+    updateUI();
+    checkCommunityJoin();
+    fetchTasks('all');
+}
+
+// ── JOIN CHECK (official channel + community; Telegram itself answers, the bot is admin in both) ──
+let _joinCheckInterval = null;
+
+async function checkCommunityJoin(){
+    try{
+        const data = await apiGet('user', { action:'checkjoin' });
+        if(!data.success){ document.getElementById('modal-join').classList.remove('show'); return; }
+        if(data.joined === true){
+            clearInterval(_joinCheckInterval); _joinCheckInterval = null;
+            document.getElementById('modal-join').classList.remove('show');
+            currentUser.hasJoinedCommunity = true; currentUser.joinVerified = true;
+        } else {
+            currentUser.hasJoinedCommunity = false;
+            document.getElementById('modal-join').classList.add('show');
+            if(!_joinCheckInterval){
+                _joinCheckInterval = setInterval(()=>checkCommunityJoin(), 30000);
+            }
+        }
+    }catch(e){
+        console.warn('[checkCommunityJoin]', e.message);
+        document.getElementById('modal-join').classList.remove('show');
+    }
+}
+
+document.getElementById('btn-verify-join').addEventListener('click', async()=>{
+    const btn=document.getElementById('btn-verify-join');
+    const err=document.getElementById('join-error');
+    btn.innerHTML='<div class="loader-spin" style="margin:0;width:18px;height:18px;border-width:2px;"></div>';
+    btn.disabled=true; err.innerText='';
+    try{
+        const d = await apiGet('user', { action:'checkjoin' });
+        if(d.joined === true){
+            currentUser.hasJoinedCommunity = true; currentUser.joinVerified = true;
+            clearInterval(_joinCheckInterval); _joinCheckInterval = null;
+            err.style.color='var(--green)'; err.innerText='✅ Verified! Access granted.';
+            setTimeout(()=>{ document.getElementById('modal-join').classList.remove('show'); err.innerText=''; }, 800);
+        } else if(d.success){
+            const missing=[];
+            if(!d.channel) missing.push('Channel (@coinly_task)');
+            if(!d.group)   missing.push('Community (@newTon_Gc)');
+            err.style.color='var(--red)';
+            err.innerText='❌ Not joined: '+missing.join(' & ')+'. Please join and try again.';
+        } else {
+            err.style.color='var(--red)'; err.innerText = d.error || 'Could not check. Try again.';
+        }
+    }catch(e){ document.getElementById('modal-join').classList.remove('show'); }
+    btn.innerHTML='<i class="fas fa-check-circle"></i> Verify & Unlock';
+    btn.disabled=false;
+});
+
+// ── UPDATE UI ──
+function hideSplash(){
+    const splash = document.getElementById('splash-screen');
+    if(!splash || splash.style.display === 'none') return;
+    splash.style.opacity = '0';
+    splash.style.transition = 'opacity 0.4s ease';
+    setTimeout(()=>{ splash.style.display='none'; }, 420);
+}
+
+function updateUI(){
+    hideSplash(); // Always hide splash when UI updates
+    if(!currentUser) return;
+    try{
+        const uidSpan = document.getElementById('uid-val') || document.querySelector('#uid-display span');
+        if(uidSpan) uidSpan.innerText = currentUser.id || tg?.initDataUnsafe?.user?.id || '---';
+    }catch(e){}
+    const diamond = parseFloat(currentUser.diamondBalance||0);
+    document.getElementById('bal-diamond').innerText = diamond.toFixed(2);
+    const usdtEl = document.getElementById('bal-usdt');
+    if(usdtEl) usdtEl.innerText = `≈ $${(diamond * DIAMOND_TO_USD).toFixed(3)} USDT`;
+    try{ document.getElementById('tasks-done-count').innerText = currentUser.tasksDone||0; }catch(e){}
+    try{ document.getElementById('ads-bal-diamond').innerText = diamond.toFixed(2); }catch(e){}
+    try{ document.getElementById('ads-bal-usdt').innerText = '≈ $' + (diamond * DIAMOND_TO_USD).toFixed(3) + ' USDT'; }catch(e){}
+    updateLootbox();
+    try{
+        const wdDiamond = currentUser.diamondBalance || 0;
+        document.getElementById('wd-balance').innerText = `${Math.floor(wdDiamond)} TP`;
+        const wdUsdt = document.getElementById('wd-balance-usdt');
+        if(wdUsdt) wdUsdt.innerText = `≈ $${(wdDiamond * DIAMOND_TO_USD).toFixed(3)} USDT`;
+    }catch(e){}
+    try{ document.getElementById('bal-diamond-2').innerText = Math.floor(diamond); }catch(e){}
+    try{ document.getElementById('home-total-invites').innerText = currentUser.totalInvites||0; }catch(e){}
+    try{ document.getElementById('home-ref-earned').innerText = currentUser.referralDiamondEarned||0; }catch(e){}
+
+    // refer
+    try{
+        document.getElementById('ref-total').innerText = currentUser.totalInvites||0;
+        document.getElementById('ref-valid').innerText = currentUser.validReferrals||0;
+        document.getElementById('ref-earned').innerText = currentUser.referralDiamondEarned||0;
+        const link = `https://t.me/Coinlytix_bot/TaskEarn?startapp=${currentUser.id}`;
+        document.getElementById('invite-link').value = link;
+    }catch(e){}
+
+    // ad limits
+    const updLim = (id, cloud, max)=>{
+        const total = cloud; // the server is the only source of truth for today's ad counts
+        const lEl = document.getElementById(`limit-${id}`), btn = document.getElementById(`btn-${id}`);
+        if(lEl && btn){
+            lEl.innerText = `${total}/${max} today`;
+            if(total>=max){ btn.disabled=true; btn.innerText='Done ✓'; btn.classList.add('btn-disabled'); }
+            else{ btn.disabled=false; btn.innerText='Watch'; btn.classList.remove('btn-disabled'); }
+        }
+    };
+    updLim('ad1', currentUser.adsWatchedAd1||0, AD_LIMITS.ad1);
+    updLim('ad2', currentUser.adsWatchedAd2||0, AD_LIMITS.ad2);
+    updLim('ad3', currentUser.adsWatchedAd3||0, AD_LIMITS.ad3);
+    updLim('ad4', currentUser.adsWatchedAd4||0, AD_LIMITS.ad4);
+}
+
+// ── ADS → Batch write (local first, sync every 5 ads) ──
+let _lastAdWatchMs = 0;
+
+function applyAdGapCooldown(){
+    const remaining = AD_MIN_GAP_MS - (Date.now() - _lastAdWatchMs);
+    if(remaining <= 0) return;
+    ['btn-ad1','btn-ad2','btn-ad3','btn-ad4'].forEach(id=>{
+        const b = document.getElementById(id);
+        if(b) b.disabled = true;
+    });
+    setTimeout(()=>{
+        ['btn-ad1','btn-ad2','btn-ad3','btn-ad4'].forEach(id=>{
+            const b = document.getElementById(id);
+            if(b) b.disabled = false;
+        });
+    }, remaining);
+}
+
+async function runAdMission(type, btnId, sdk){
+    if(isAdRunning) return showAlert('Warning','Ad already running.','error');
+    const btn = document.getElementById(btnId); if(!btn) return;
+    const orig = btn.innerHTML; isAdRunning = true; btn.disabled = true;
+    btn.innerHTML = '<div class="loader-spin" style="width:16px;height:16px;border-width:2px;"></div>';
+
+    try{
+        // 1) Ask the server for permission + a signed start token BEFORE showing the ad.
+        // The server checks the daily limit, the 7s gap and your account itself — this call is the real gate.
+        let tok, t0;
+        try{
+            const s = await apiPost('ads', { network: type, action: 'start' });
+            if(!s.success) throw new Error(errText(s.error, 'Cannot start ad right now.'));
+            tok = s; t0 = Date.now();
+        }catch(e){
+            showAlert('Unavailable', e.message || 'Try again in a moment.', 'error');
+            return;
+        }
+
+        // 2) Show the actual ad — only a genuine SDK completion counts, no fail-open
+        if(!sdk){ showAlert('Unavailable','Ad not available right now. Try again later.','error'); return; }
+        try{
+            await sdk();
+        }catch(adErr){
+            const msg = (adErr?.message||adErr?.type||'').toLowerCase();
+            if(msg.includes('click_required')){
+                showAlert(
+                    '⚠️ Ad Not Completed',
+                    'Watch the full ad until it finishes on its own — closing early won\'t earn a reward. Try again!',
+                    'error'
+                );
+            } else {
+                showAlert('⚠️ Ad Not Completed','Watch the full ad to earn your reward. Try again.','error');
+            }
+            return; // token simply expires unused — no harm
+        }
+
+        // 3) Ad genuinely completed — redeem the token, the SERVER decides the reward (and pays it into the Lootbox)
+        try{
+            await sleep(Math.max(0, 6300 - (Date.now() - t0)));   // the server wants at least 6 seconds between start and claim
+            let data;
+            for(let i=0; i<4; i++){
+                data = await apiPost('ads', { network: type, action: 'claim', startTime: tok.startTime, signature: tok.signature });
+                if(data.error !== 's2s_pending') break;         // Adsgram's own confirmation can be a moment late
+                await sleep(2000);
+            }
+            if(data.success){
+                const reward   = data.reward ?? AD_DIAMOND_REWARDS[type];
+                const fieldKey = `adsWatched${type.charAt(0).toUpperCase()+type.slice(1)}`;
+                currentUser.lootboxBalance = (currentUser.lootboxBalance||0) + reward;
+                currentUser[fieldKey] = data.watched ?? ((currentUser[fieldKey]||0) + 1);
+                _lastAdWatchMs = Date.now();
+                updateUI(); updateLootbox();
+                // ── Clear reward popup — user sees exactly what they earned ──
+                showAlert(
+                    '🎉 Reward Claimed!',
+                    `✅ +${reward} TP added to your Lootbox!\n\nKeep watching ads to fill up your Lootbox (300 TP min to claim).`,
+                    'success'
+                );
+                applyAdGapCooldown();
+            } else {
+                showAlert('Failed', errText(data.error, 'Could not credit reward, try again.'), 'error');
+            }
+        }catch(e){
+            showAlert('Error','Network error while claiming reward. Contact support if balance looks wrong.','error');
+        }
+    }catch(e){
+        console.error('[runAdMission]', e);
+        showAlert('Error','Something went wrong. Try again.','error');
+    }finally{
+        isAdRunning = false; btn.innerHTML = orig; btn.disabled = false;
+        applyAdGapCooldown();
+    }
+}
+
+// ── MONETAG — 6 second minimum, reject on early close ──
+const showMoneytagAd = () => new Promise((resolve, reject) => {
+    if(!window.show_10135525){
+        reject(new Error('Monetag SDK not loaded'));
+        return;
+    }
+
+    let timerDone = false;
+    let adDone    = false;
+    let rejected  = false;
+
+    const tryResolve = () => {
+        if(!rejected && timerDone && adDone) resolve();
+    };
+    const doReject = (reason) => {
+        if(!rejected){ rejected = true; reject(new Error(reason)); }
+    };
+
+    // 6 second mandatory timer
+    const timer = setTimeout(() => {
+        timerDone = true;
+        tryResolve();
+    }, 6000);
+
+    try {
+        const p = window.show_10135525();
+        Promise.resolve(p).then(() => {
+            adDone = true;
+            tryResolve();
+        }).catch((err) => {
+            // Ad was closed/skipped before completing
+            clearTimeout(timer);
+            doReject('Watch the full ad to earn reward.');
+        });
+    } catch(e) {
+        clearTimeout(timer);
+        doReject('Monetag ad unavailable.');
+    }
+});
+
+// ── GIGAPUB — preloaded + 6 second minimum, reject on early close ──
+let _gigaPubReady = false;
+(function preloadGigaPub(){
+    if(typeof window.showGiga === 'function'){ _gigaPubReady = true; return; }
+    const s = document.createElement('script');
+    s.src = 'https://ad.gigapub.tech/script?id=4088';
+    s.onload = () => { _gigaPubReady = true; };
+    s.onerror = () => { console.warn('[GigaPub] preload failed'); };
+    document.head.appendChild(s);
+})();
+
+const showGigaAd = () => new Promise(async (resolve, reject) => {
+    // Wait for SDK
+    if(typeof window.showGiga !== 'function'){
+        try {
+            await new Promise((res, rej) => {
+                let attempts = 0;
+                const check = setInterval(()=>{
+                    attempts++;
+                    if(typeof window.showGiga === 'function'){ clearInterval(check); res(); }
+                    else if(attempts >= 25){ clearInterval(check); rej(new Error('GigaPub SDK not loaded')); }
+                }, 200);
+            });
+        } catch(e){ reject(e); return; }
+    }
+
+    let adDone    = false;
+    let timerDone = false;
+    let rejected  = false;
+
+    const tryResolve = () => {
+        if(!rejected && timerDone && adDone) resolve();
+    };
+    const doReject = (reason) => {
+        if(!rejected){ rejected = true; reject(new Error(reason)); }
+    };
+
+    // 6 second mandatory timer
+    const timer = setTimeout(() => {
+        timerDone = true;
+        tryResolve();
+    }, 6000);
+
+    try {
+        await window.showGiga();
+        adDone = true;
+        tryResolve();
+    } catch(e) {
+        // showGiga rejected — user closed ad early
+        clearTimeout(timer);
+        doReject('Watch the full ad to earn reward.');
+    }
+});
+
+// ── ADSGRAM ──
+// Per AdsGram's documented API: show() resolves with {done:true} only if the
+// user watched the ad till the end; it rejects on skip/close/error. That alone
+// is the documented signal — AdsGram's SDK does NOT expose a "user clicked the
+// ad creative" field anywhere (no "clicked" property exists in their API). A
+// literal "must click the ad banner" requirement isn't something this SDK can
+// enforce, and forcing clicks specifically (vs. just watching) is treated as
+// invalid traffic / click fraud by virtually every ad network — doing that
+// could get this AdsGram account suspended, so this implementation does NOT
+// attempt it.
+//
+// What IS happening here: a minimum elapsed-time safeguard (same 6s pattern
+// already used for GigaPub below) on top of the done:true check. If you are
+// still seeing rewards on an instant skip/cross after this, the next step is
+// to open the in-app browser console (or use Eruda/remote debugging) right
+// after testing and check the "[AdsGram raw result]" log this prints — that
+// will show exactly what AdsGram's SDK is actually returning for your specific
+// block IDs, which is something only live testing on your end can reveal.
+const makeAdsgramCall = (blockId) => () => new Promise((resolve, reject) => {
+    const adObj = window.Adsgram?.init({ blockId, onError: (e) => { console.warn('[AdsGram onError]', e); reject(e); } });
+    if (!adObj?.show) { reject(new Error('AdsGram SDK unavailable')); return; }
+
+    const startedAt = Date.now();
+    const MIN_WATCH_MS = 6000; // mirrors GigaPub's 6s minimum below
+
+    adObj.show().then(result => {
+        console.log('[AdsGram raw result]', result, 'elapsed ms:', Date.now() - startedAt);
+        const watchedFull = result && result.done === true;
+        const elapsed     = Date.now() - startedAt;
+        if (watchedFull && elapsed >= MIN_WATCH_MS) {
+            resolve();
+        } else {
+            reject(new Error('click_required'));
+        }
+    }).catch((e) => {
+        console.log('[AdsGram catch]', e, 'elapsed ms:', Date.now() - startedAt);
+        // Any rejection — skip, close, network issue, no inventory — fails closed.
+        reject(new Error('ad_failed'));
+    });
+});
+
+document.getElementById('btn-ad1').addEventListener('click', ()=>runAdMission('ad1','btn-ad1', makeAdsgramCall('int-35169')));
+document.getElementById('btn-ad2').addEventListener('click', ()=>runAdMission('ad2','btn-ad2', makeAdsgramCall('35170')));
+document.getElementById('btn-ad3').addEventListener('click', ()=>runAdMission('ad3','btn-ad3', showMoneytagAd));
+document.getElementById('btn-ad4').addEventListener('click', ()=>runAdMission('ad4','btn-ad4', showGigaAd));
+
+// ── TASKS ──
+let taskFilter = 'all';
+let _taskCursor = null;
+const _taskSess = {};   // taskId -> { startTime, signature } (link tasks: signed start token from the server)
+
+function _taskCard(t){
+    const iconMap  = {telegram_channel:'fab fa-telegram-plane',telegram_group:'fas fa-users',telegram_bot:'fas fa-robot',social:'fas fa-play-circle'};
+    const colorMap = {telegram_channel:'color:#0088cc;background:#e6f4fb;border-color:#b3dff7',telegram_group:'color:#7c3aed;background:#f3e8ff;border-color:#ddd6fe',telegram_bot:'color:#059669;background:#ecfdf5;border-color:#a7f3d0',social:'color:#dc2626;background:#fef2f2;border-color:#fecaca'};
+    const cat = t.category || 'social';
+    const rewardVal = t.reward || TASK_REWARD_DIAMOND;
+    return `<div class="task-card"><div class="t-icon" style="${colorMap[cat]||colorMap.social}"><i class="${iconMap[cat]||'fas fa-tasks'}"></i></div><div class="t-info"><div class="t-name">${esc(t.title)}</div><div class="t-reward">+${rewardVal} 💎 TP</div></div><button class="btn btn-outline t-task-btn" data-id="${esc(t.id)}" data-url="${esc(t.link||'')}" data-vt="${esc(t.verifyType||'link')}" data-cat="${esc(cat)}" style="padding:8px 15px;font-size:0.78rem;border-radius:10px;flex-shrink:0;">GO</button></div>`;
+}
+
+async function fetchTasks(filter, append){
+    if(filter) taskFilter = filter;
+    const container = document.getElementById('task-list-container');
+    if(!append){
+        _taskCursor = null;
+        container.innerHTML = '<div style="text-align:center;padding:30px 0;"><div class="loader-spin" style="margin:0 auto;"></div></div>';
+    } else {
+        container.querySelector('#tasks-more')?.remove();
+    }
+    try{
+        const data = await apiGet('tasks', { cat: taskFilter, ...(append && _taskCursor ? { after: _taskCursor } : {}) });
+        if(!data.tasks) throw new Error(data.error || 'bad response');
+        if(!append) container.innerHTML = '';
+        container.insertAdjacentHTML('beforeend', data.tasks.map(_taskCard).join(''));
+        _taskCursor = data.nextCursor || null;
+        if(!container.querySelector('.task-card')){
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-clipboard-check"></i><p>No tasks available right now.</p></div>';
+        } else if(_taskCursor){
+            container.insertAdjacentHTML('beforeend', '<div id="tasks-more" style="text-align:center;padding:10px 0;"><button class="btn btn-outline" onclick="fetchTasks(undefined,true)" style="padding:8px 22px;border-radius:10px;font-size:0.8rem;">Load more</button></div>');
+        }
+    }catch(e){
+        if(!append) container.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Failed to load tasks.</p><button onclick="fetchTasks()" style="margin-top:10px;padding:8px 20px;border-radius:10px;background:var(--primary);color:#fff;border:none;font-weight:700;">Retry</button></div>`;
+        console.error('[fetchTasks]', e.message);
+    }
+}
+window.fetchTasks = fetchTasks;
+
+// Task click handler: GO → (link tasks: signed start token + short wait) → VERIFY
+document.getElementById('task-list-container').addEventListener('click', async e=>{
+    const b = e.target.closest('.t-task-btn'); if(!b||b.disabled) return;
+    const {id, url, vt} = b.dataset;
+    const txt = b.innerText.trim().toUpperCase();
+    if(txt==='GO'){
+        b.disabled = true;
+        if(vt !== 'api'){
+            try{
+                const s = await apiPost('tasks', { taskId: id, action: 'start' });
+                if(!s.success && !s.api) throw new Error(errText(s.error, 'Cannot start this task.'));
+                _taskSess[id] = { startTime: s.startTime, signature: s.signature };
+            }catch(er){ showAlert('Error', er.message || 'Try again.', 'error'); b.disabled = false; return; }
+        }
+        if(url) tg.openLink(url);
+        b.style.background='var(--primary)'; b.style.color='#fff'; b.style.borderColor='var(--primary)';
+        if(vt !== 'api'){
+            // short wait so the task is really opened before it can be verified (server enforces it too)
+            let left = 8; b.innerText = `VERIFY (${left})`;
+            const iv = setInterval(()=>{ left--; if(left<=0){ clearInterval(iv); b.innerText='VERIFY'; b.disabled=false; } else b.innerText=`VERIFY (${left})`; }, 1000);
+        } else { b.innerText='VERIFY'; b.disabled=false; }
+        return;
+    }
+    if(txt==='VERIFY'){
+        b.disabled=true; b.innerHTML='<div class="loader-spin" style="margin:0;width:14px;height:14px;border-width:2px;"></div>';
+        try{
+            const sess = _taskSess[id] || {};
+            const claimData = await apiPost('tasks', { taskId: id, action: 'claim', startTime: sess.startTime, signature: sess.signature });
+            if(claimData.success){
+                const earned = claimData.reward || TASK_REWARD_DIAMOND;
+                currentUser.diamondBalance = claimData.balance ?? ((currentUser.diamondBalance||0) + earned);
+                currentUser.tasksDone = claimData.tasksDone ?? ((currentUser.tasksDone||0) + 1);
+                delete _taskSess[id];
+                updateUI();
+                showAlert('Task Completed!',`+${earned} 💎 TP earned!`,'success');
+                b.parentElement.remove();
+                if(!document.querySelector('#task-list-container .task-card')) fetchTasks(taskFilter);
+            } else {
+                const code = claimData.error;
+                showAlert(code==='not_member' ? 'Notice' : 'Error', errText(code, 'Claim failed.'), 'error');
+                if(code==='invalid_task_token' || code==='task_token_expired' || code==='missing_task_token'){ b.innerText='GO'; b.style.background=''; b.style.color=''; b.style.borderColor=''; }
+                else { b.innerText='VERIFY'; }
+                b.disabled=false;
+            }
+        }catch(er){ showAlert('Error','Verification failed.','error'); b.innerText='VERIFY'; b.disabled=false; }
+    }
+});
+
+// Platform filter pills — the server filters (completed tasks are already hidden)
+document.querySelectorAll('.platform-pill').forEach(p=>p.addEventListener('click',()=>{
+    document.querySelectorAll('.platform-pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    fetchTasks(p.dataset.filter);
+}));
+
+// ── 3-STEP REFER REWARDS ──
+// +50 TP when the friend joins the channel + community, +80 TP after 10 tasks, +100 TP after 20 ads.
+// The SERVER pays them the moment each step is reached (lib/refReward.js), so the app has nothing to claim.
+async function checkValidRef(){ /* nothing to do in the app */ }
+
+// ── WITHDRAW ──
+let wdMethod = 'tonkeeper';
+
+document.querySelectorAll('.wd-method-tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+        wdMethod=tab.dataset.method;
+        document.querySelectorAll('.wd-method-tab').forEach(t=>{
+            const active=t.dataset.method===wdMethod;
+            t.style.background=active?'rgba(99,102,241,0.15)':'#1a1a35';
+            t.style.borderColor=active?'#6366f1':'#3d3d70';
+        });
+        document.getElementById('wd-tonkeeper-fields').style.display=wdMethod==='tonkeeper'?'block':'none';
+        document.getElementById('wd-binance-fields').style.display=wdMethod==='binance'?'block':'none';
+        document.getElementById('wd-bkash-fields').style.display='none'; // always hidden
+        document.getElementById('wd-preview').style.display='none';
+    });
+});
+
+function calcWdPreview(){
+    let amtEl, minAmt;
+    if(wdMethod==='binance'){ amtEl=document.getElementById('wd-amount-bnb'); minAmt=MIN_WITHDRAW_BINANCE; }
+    else { amtEl=document.getElementById('wd-amount-ton'); minAmt=MIN_WITHDRAW_TONKEEPER; }
+    const a=parseFloat(amtEl?.value||0);
+    const preview=document.getElementById('wd-preview');
+    if(a&&a>=minAmt){
+        preview.style.display='block';
+        if(wdMethod==='binance'){
+            const usd = (a * DIAMOND_TO_USD).toFixed(3);
+            preview.innerHTML=`You will receive: <b style="color:#f0b90b;">$${usd} USDT</b>`;
+        } else {
+            const ton = (a * DIAMOND_TO_TON).toFixed(4);
+            const usd = (a * DIAMOND_TO_USD).toFixed(3);
+            preview.innerHTML=`You will receive: <b style="color:#818cf8;">${ton} TON</b> <span style="color:#94a3b8;font-size:0.78rem;">(≈ $${usd})</span>`;
+        }
+    } else { preview.style.display='none'; }
+}
+document.getElementById('wd-amount-ton').addEventListener('input',calcWdPreview);
+document.getElementById('wd-amount-bnb').addEventListener('input',calcWdPreview);
+
+document.getElementById('wd-submit').addEventListener('click', async()=>{
+    if(isSubmitting) return;
+
+    let amtElId, addrElId, minAmt, addrLabel;
+    if(wdMethod==='binance'){ amtElId='wd-amount-bnb'; addrElId='wd-address-bnb'; minAmt=MIN_WITHDRAW_BINANCE; addrLabel='Binance UID'; }
+    else { amtElId='wd-amount-ton'; addrElId='wd-address-ton'; minAmt=MIN_WITHDRAW_TONKEEPER; addrLabel='TON wallet address'; }
+    const amt=Math.floor(parseFloat(document.getElementById(amtElId).value));
+    const addr=document.getElementById(addrElId).value.trim();
+    if(!addr) return showAlert('Error',`Enter your ${addrLabel}.`,'error');
+    if(isNaN(amt)||amt<minAmt) return showAlert('Notice',`Minimum ${minAmt} TP required.`,'error');
+    if((currentUser.diamondBalance||0)<amt) return showAlert('Error','Insufficient TP balance.','error');
+
+    // Fast friendly checks (the server checks everything again, atomically)
+    const tasksDone = currentUser.tasksDone || 0;
+    if(tasksDone < WITHDRAW_MIN_TASKS){
+        return showAlert('Not Eligible', `Complete at least ${WITHDRAW_MIN_TASKS} tasks to withdraw.\nYou have done: ${tasksDone}/${WITHDRAW_MIN_TASKS}`, 'error');
+    }
+    const totalAds = (currentUser.adsWatchedAd1||0)+(currentUser.adsWatchedAd2||0)+(currentUser.adsWatchedAd3||0)+(currentUser.adsWatchedAd4||0);
+    if(totalAds < WITHDRAW_ADS_REQUIRED){
+        return showAlert('Not Eligible', `Watch ${WITHDRAW_ADS_REQUIRED - totalAds} more ads today to unlock withdrawal.\n(${totalAds}/${WITHDRAW_ADS_REQUIRED} ads watched today)`, 'error');
+    }
+    isSubmitting=true;
+    const btn=document.getElementById('wd-submit');
+    btn.disabled=true; btn.innerHTML='<div class="loader-spin" style="margin:0;width:15px;height:15px;border-width:2px;"></div>';
+    try{
+        const wData = await apiPost('withdraw', { method: wdMethod, address: addr, tpAmount: amt });
+        if(wData.ok){
+            currentUser.diamondBalance = wData.balance ?? (currentUser.diamondBalance - amt);
+            _historyCache = null;
+            updateUI();
+            ['wd-amount-ton','wd-amount-bnb','wd-amount-bkash','wd-address-ton','wd-address-bnb','wd-address-bkash'].forEach(id=>{
+                const el=document.getElementById(id); if(el) el.value='';
+            });
+            document.getElementById('wd-preview').style.display='none';
+            document.getElementById('modal-withdraw').classList.remove('show');
+            showAlert('Submitted! ✅',`Withdrawal of ${amt} 💎 submitted. You will receive a Telegram notification once it is processed.`,'success');
+        } else {
+            if(wData.error === 'join_required') currentUser.hasJoinedCommunity = false;
+            showAlert('Error', wData.message || errText(wData.error, 'Withdrawal failed. Try again.'), 'error');
+        }
+    }catch(e){
+        showAlert('Connection Error','Could not reach the server. Check your internet connection and try again.','error');
+        console.error('[withdraw]', e);
+    }
+    finally{ isSubmitting=false; btn.disabled=false; btn.innerHTML='<i class="fas fa-paper-plane"></i> Withdraw'; }
+});
+
+// ── PROMO CODE FLOW ──
+// Step 1: Validate (server hands out a signed ad token) → Step 2: Show Ad → Step 3: Claim reward (server checks the ad really took time)
+document.getElementById('promo-submit').addEventListener('click', async()=>{
+    const code = document.getElementById('promo-input').value.trim();
+    if(!code) return showAlert('Error', 'Enter a promo code first.', 'error');
+    const btn = document.getElementById('promo-submit');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="loader-spin" style="margin:0;width:15px;height:15px;border-width:2px;"></div>';
+
+    try{
+        const valData = await apiPost('daily', { action:'promo', code, checkOnly: true });
+        if(!valData.valid){
+            showAlert('❌ Promo Failed', valData.error ? errText(valData.error) : 'Invalid or already used.', 'error');
+            btn.disabled = false; btn.innerHTML = 'Redeem Now';
+            return;
+        }
+        const t0 = Date.now();
+        btn.innerHTML = '<i class="fas fa-play"></i> Watch Ad to Claim...';
+
+        // ── Show ad (mandatory) — random Monetag or GigaPub (no AdsGram for promo) ──
+        try{
+            const useMonetag = Math.random() < 0.5;
+            if(useMonetag && window.show_10135525){ await showMoneytagAd(); }
+            else { await showGigaAd(); }
+        } catch(adErr){
+            showAlert('⚠️ Ad Not Completed', 'Watch the full ad to claim your reward. Try again.', 'error');
+            btn.disabled = false; btn.innerHTML = 'Redeem Now';
+            return;
+        }
+
+        btn.innerHTML = '<div class="loader-spin" style="margin:0;width:15px;height:15px;border-width:2px;"></div>';
+        await sleep(Math.max(0, 6300 - (Date.now() - t0)));
+
+        const claimData = await apiPost('daily', { action:'promo', code, startTime: valData.startTime, signature: valData.signature });
+        if(claimData.success){
+            currentUser.diamondBalance = claimData.balance ?? ((currentUser.diamondBalance||0) + claimData.reward);
+            updateUI();
+            document.getElementById('promo-input').value = '';
+            document.getElementById('modal-promo').classList.remove('show');
+            showAlert('🎉 Claimed!', `+${claimData.reward} 💎 TP added to your balance!`, 'success');
+        } else {
+            showAlert('❌ Claim Failed', claimData.error ? errText(claimData.error) : 'Could not claim reward.', 'error');
+        }
+    } catch(e){
+        showAlert('Error', 'Server error. Try again.', 'error');
+        console.error('[promo]', e);
+    }
+
+    btn.disabled = false; btn.innerHTML = 'Redeem Now';
+});
+
+// ── HISTORY — withdraw only (pending + success) via API ──
+let _historyCache = null;
+let _histCursor = null;
+function _histRow(r){
+    return { method:r.method, status:r.status, diamondAmount:r.tpAmount||0,
+        date: r.createdAt ? new Date(r.createdAt).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dhaka'}) : '' };
+}
+async function _loadHistory(append){
+    const c=document.getElementById('history-list');
+    if(!append) c.innerHTML='<div style="text-align:center;padding:20px;"><div class="loader-spin" style="margin:0 auto;"></div></div>';
+    try{
+        const data = await apiGet('withdraw', { action:'history', ...(append && _histCursor ? { before:_histCursor } : {}) });
+        if(!data.ok) throw new Error(data.error||'bad');
+        const rows = (data.history||[]).map(_histRow);
+        _historyCache = append ? (_historyCache||[]).concat(rows) : rows;
+        _histCursor = data.nextCursor || null;
+        _renderHistory(_historyCache, c);
+        if(_histCursor) c.insertAdjacentHTML('beforeend','<div style="text-align:center;padding:10px 0;"><button id="hist-more" style="padding:8px 22px;border-radius:10px;background:rgba(99,102,241,.15);color:#a5b4fc;border:1px solid #6366f1;font-weight:700;font-size:.78rem;">Load more</button></div>');
+        document.getElementById('hist-more')?.addEventListener('click',()=>_loadHistory(true));
+    }catch(e){
+        c.innerHTML='<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Error loading history.</p></div>';
+    }
+}
+document.getElementById('btn-history').addEventListener('click', ()=>{
+    document.getElementById('modal-history').classList.add('show');
+    _loadHistory(false);   // always fresh, so the latest withdrawal shows up
+});
+// Collab system removed
+
+// ── MODAL TOGGLES ──
+document.getElementById('btn-withdraw').addEventListener('click', async()=>{
+    ['wd-amount-ton','wd-amount-bnb','wd-address-ton','wd-address-bnb'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+    document.getElementById('wd-preview').style.display='none';
+    document.getElementById('modal-withdraw').classList.add('show');
+    const info = document.getElementById('wd-eligibility-info');
+    if(info){ info.style.background='rgba(99,102,241,0.1)'; info.style.borderColor='rgba(99,102,241,0.3)'; info.style.color='#a5b4fc'; info.innerHTML='Checking your status...'; }
+    // the server is the source of truth for the requirements (tasks, ads today, once per day)
+    const s = await apiGet('withdraw', { action:'status' }).catch(()=>({}));
+    if(!info) return;
+    if(!s.ok){ info.innerHTML = 'Could not load your status. Try again.'; return; }
+    const r = s.requirements;
+    currentUser.diamondBalance = s.balance;
+    const all = r.tasksMet && r.adsMet && r.dailyMet && s.withdrawalsOpen && !s.withdrawPending;
+    info.innerHTML =
+        `<b>Your Status:</b><br>` +
+        `${r.tasksMet?'✅':'❌'} Tasks: ${r.tasksHave}/${r.tasksRequired}<br>` +
+        `${r.adsMet?'✅':'❌'} Ads watched today: ${r.adsHave}/${r.adsRequired}<br>` +
+        `${r.dailyMet?'✅':'❌'} Daily limit: ${r.dailyMet?'Available':'Already withdrew today'}<br>` +
+        (s.withdrawPending ? `⏳ A withdrawal is being processed. Wait until it is approved.<br>` : '') +
+        (!s.withdrawalsOpen ? `⛔ Withdrawals are closed right now.<br>` : '') +
+        `💎 Min: Tonkeeper ${s.min.tonkeeper} TP | Binance ${s.min.binance} TP`;
+    info.style.background = all ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.1)';
+    info.style.borderColor = all ? 'rgba(16,185,129,0.3)' : 'rgba(245,158,11,0.3)';
+    info.style.color = all ? '#4ade80' : '#fbbf24';
+    updateUI();
+});
+document.getElementById('btn-promo').addEventListener('click',()=>document.getElementById('modal-promo').classList.add('show'));
+document.getElementById('btn-refer').addEventListener('click', async()=>{
+    if(currentUser){
+        const link = `https://t.me/Coinlytix_bot/TaskEarn?startapp=${currentUser.id}`;
+        document.getElementById('invite-link').value = link;
+        document.getElementById('ref-total').innerText  = currentUser.totalInvites||0;
+        document.getElementById('ref-valid').innerText  = currentUser.validReferrals||0;
+        document.getElementById('ref-earned').innerText = currentUser.referralDiamondEarned||0;
+    }
+    document.getElementById('modal-refer').classList.add('show');
+    // fresh numbers from the server (friends reach their steps while you are away)
+    const d = await apiGet('tasks', { type:'refer' }).catch(()=>({}));
+    if(d.success && currentUser){
+        currentUser.totalInvites = d.totalReferred; currentUser.validReferrals = d.validReferrals; currentUser.referralDiamondEarned = d.totalRefEarnedTP;
+        if(d.referLink) document.getElementById('invite-link').value = d.referLink;
+        document.getElementById('ref-total').innerText  = d.totalReferred||0;
+        document.getElementById('ref-valid').innerText  = d.validReferrals||0;
+        document.getElementById('ref-earned').innerText = d.totalRefEarnedTP||0;
+        updateUI();
+    }
+});
+document.querySelectorAll('.close-modal').forEach(b=>b.addEventListener('click', e=>{
+    e.target.closest('.modal-bg').classList.remove('show');
+}));
+document.getElementById('uid-display').addEventListener('click',()=>{ navigator.clipboard.writeText(currentUser.id); showAlert('Copied','User ID copied.','success'); });
+document.getElementById('invite-copy').addEventListener('click',()=>{ navigator.clipboard.writeText(document.getElementById('invite-link').value); showAlert('Copied','Link copied!','success'); });
+document.getElementById('invite-share').addEventListener('click',()=>{ const l=document.getElementById('invite-link').value; tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(l)}&text=${encodeURIComponent('Join Coinly Task! Earn TP 💎 by completing tasks 🚀')}`); });
+
+// ── NAV ──
+document.querySelectorAll('.b-nav-item').forEach(l=>l.addEventListener('click',()=>{
+    document.querySelectorAll('.b-nav-item,.content-section').forEach(e=>e.classList.remove('active'));
+    l.classList.add('active');
+    document.querySelector(l.dataset.target).classList.add('active');
+    // Light theme only on Tasks (home) tab — Ads/Dice keep dark
+    // Show Adexium banner when earn/ads tab is opened
+    if(l.dataset.target === '#sec-ads'){
+        try{ if(window._adexiumWidget?.show) window._adexiumWidget.show(); }catch(e){}
+    }
+    if(l.dataset.target === '#sec-dice'){
+        try{ updateDiceUI(); }catch(e){}
+    }
+}));
+
+
+// ── LOOTBOX SYSTEM ──
+function updateLootbox(){
+    if(!currentUser) return;
+    const lb  = parseFloat(currentUser.lootboxBalance||0);
+    const el  = document.getElementById('lootbox-balance');
+    if(el) el.innerText = lb.toFixed(0);
+
+    // Progress bar toward 300 TP
+    const MIN = 300;
+    const pct = Math.min(100, (lb / MIN) * 100);
+    const bar = document.getElementById('lootbox-progress-bar');
+    const ptxt = document.getElementById('lootbox-progress-text');
+    if(bar)  bar.style.width = pct + '%';
+    if(ptxt) ptxt.innerText = `${lb.toFixed(0)} / ${MIN} TP to claim`;
+
+    // Claims left today
+    const today = getToday();
+    const claimsToday = currentUser.lootboxClaimsToday||0;
+    const claimsLeft  = 2 - claimsToday;
+    const claimsEl = document.getElementById('lootbox-claims-left');
+    if(claimsEl) claimsEl.innerText = `${claimsLeft} claim${claimsLeft!==1?'s':''} left today`;
+
+    // Enable/disable claim button
+    const btn = document.getElementById('btn-lootbox-claim');
+    if(btn){
+        const canClaim = lb >= MIN && claimsLeft > 0;
+        btn.disabled = !canClaim;
+        btn.style.opacity  = canClaim ? '1' : '0.5';
+        btn.style.cursor   = canClaim ? 'pointer' : 'not-allowed';
+        btn.innerText = claimsLeft <= 0
+            ? '✅ Daily limit reached (2/2)'
+            : lb < MIN
+                ? `🎁 TP needed to claim`
+                : '🎁 Claim to Main Balance';
+    }
+
+    // Timer text
+    const timerEl = document.getElementById('lootbox-timer');
+    if(timerEl){
+        timerEl.innerText = lb > 0 && lb < MIN
+            ? `Earn ${(MIN-lb).toFixed(1)} more 💎 to unlock claim`
+            : lb <= 0 ? 'Watch ads to earn here' : '';
+    }
+}
+
+// ── Day change: the server counts ads / lootbox claims per Bangladesh day, so a new day = reload the numbers ──
+async function checkLootboxTransfer(){
+    if(!currentUser) return;
+    const today = getToday();
+    if(_uiDay && _uiDay !== today){ _uiDay = today; await refreshUser(); updateLootbox(); }
+}
+
+// ── Lootbox claim button handler ──
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btn-lootbox-claim')?.addEventListener('click', async () => {
+        const lb = parseFloat(currentUser?.lootboxBalance||0);
+        if(lb < 300) return;
+        const btn = document.getElementById('btn-lootbox-claim');
+        btn.disabled = true;
+        btn.innerHTML = '<div class="loader-spin" style="margin:0 auto;width:16px;height:16px;border-width:2px;"></div>';
+        try{
+            const data = await apiPost('game', { action:'lootboxClaim' });
+            if(data.success){
+                currentUser.diamondBalance    = data.balance;
+                currentUser.lootboxBalance    = 0;
+                currentUser.lootboxClaimsToday = data.claimsToday;
+                updateUI(); updateLootbox();
+                showAlert('🎁 Claimed!', `+${data.claimed} TP added to main balance! (${data.claimsLeft} claim${data.claimsLeft!==1?'s':''} left today)`, 'success');
+            } else {
+                showAlert('❌ Failed', data.error ? errText(data.error) : 'Could not claim.', 'error');
+                await refreshUser(); updateLootbox();
+            }
+        } catch(e){
+            showAlert('Error', 'Server error. Try again.', 'error');
+            updateLootbox();
+        }
+    });
+});
+
+setInterval(checkLootboxTransfer, 60000);
+setInterval(updateLootbox, 30000);
+
+// ── Task Info Modal ──
+function showTaskInfo(type){
+    const isChannel = type === 'channel';
+    const title = isChannel ? '📢 Channel Task Setup' : '👥 Group Task Setup';
+    const html = `
+        <div style="font-size:0.82rem;line-height:1.7;text-align:left;">
+            <div style="font-weight:800;font-size:0.9rem;margin-bottom:10px;">${title}</div>
+            <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:12px;">
+                <b>⚙️ Step 1: Add Bot as Admin</b><br>
+                Add <b>@Coinlytix_bot</b> to your ${isChannel?'channel':'group'} as <b>Admin</b>.<br>
+                Required permission: <b>Add Members</b> (minimum).<br>
+                <span style="color:#dc2626;font-size:0.75rem;">❌ Without this, task verification will fail.</span>
+            </div>
+            <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px;margin-bottom:12px;">
+                <b>📋 Step 2: Enter Details</b><br>
+                • <b>Title:</b> Short description (e.g. "Join My Channel")<br>
+                • <b>Link:</b> Full ${isChannel?'channel':'group'} invite link<br>
+                • <b>@Username:</b> ${isChannel?'Channel':'Group'} username (e.g. @mychannel)
+            </div>
+            <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:10px;padding:10px;font-size:0.75rem;color:#92400e;">
+                ⚠️ Once task is submitted, admin will review within 1–6 hours. Task will go live after approval.
+            </div>
+        </div>`;
+    showAlert(title, html, 'info');
+}
+
+// ── LANGUAGE SYSTEM ──
+// Language system — English only (Bengali removed)
+const LANG_STRINGS = {
+    en: {
+        wallet: "My Wallet",
+        lblDiamond: "💎 TP",
+        lblTasks: "⭐ Tasks Done",
+        lblTon: "TON Balance",
+        btnWithdraw: "Withdraw",
+        btnRefer: "Refer & Earn",
+        createTask: "Create a Task",
+        createTaskSub: "Pay per task completion",
+        availTasks: "Available Tasks",
+        filterAll: "All",
+        filterChannel: "Channel",
+        filterGroup: "Group",
+        filterBot: "Bot",
+        filterSocial: "Social",
+        wnTitle: "Welcome to CoinlyTask!",
+        wnSub: "Here's how everything works — read once!",
+        wnT1: "📋 Tasks Section",
+        wnT1d: "Complete tasks to earn TP. Tap GO → Join → VERIFY → get +10 TP. More tasks = more TP.",
+        wnT2: "🎬 Earn Section (Ads)",
+        wnT2d: "Watch ads daily to earn TP. Earnings go to Lootbox first. Collect 300 TP minimum then claim to main balance (2x per day).",
+        wnT3: "🎲 Dice Game",
+        wnT3d: "Roll dice every 4 hours. Watch 1 ad per roll. Win TP based on outcome: Under 7, Lucky 7, or Over 7.",
+        wnT4: "💸 Withdraw",
+        wnT4d: "Need min 10 tasks + 10 ads today + 1x per day. Tonkeeper (1000 TP=0.025 TON) · Binance (2000 TP=$0.10 USDT). Rate: 20K TP=$1.",
+        wnT5: "👥 Refer & Earn",
+        wnT5d: "Refer friends and earn TP in 3 steps: +50 TP when they join, +80 TP when they complete 10 tasks, +100 TP when they watch 20 ads.",
+        wnT6: "➕ Create a Task",
+        wnT6d: "Promote your channel/group. Buy a TON package, admin approves, then it goes live.",
+        wnBtn: "🚀 Got it — Let's Start!",
+    }
+};
+
+let currentLang = 'en'; // English only
+
+function applyLang(lang) {
+    // English only — apply strings on load
+    const strings = LANG_STRINGS.en;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if(strings[key]) el.innerText = strings[key];
+    });
+}
+
+// Apply on load
+document.addEventListener('DOMContentLoaded', () => applyLang('en'));
+
+// ── WHAT'S NEW — new user only, show once ──
+function maybeShowWhatsNew() {
+    if(!currentUser) return;
+    const key = `coinly_wn_${currentUser.id}`;
+    if(localStorage.getItem(key)) return; // already seen
+    // Only show if new user (joinGiftClaimed just happened or very new)
+    setTimeout(() => {
+        document.getElementById('modal-whats-new')?.classList.add('show');
+    }, 600);
+}
+
+document.getElementById('btn-whats-new-close')?.addEventListener('click', () => {
+    document.getElementById('modal-whats-new').classList.remove('show');
+    if(currentUser) localStorage.setItem(`coinly_wn_${currentUser.id}`, '1');
+});
+
+initApp();
+// Safety fallback — hide splash after 8 seconds no matter what
+setTimeout(hideSplash, 8000);
+
+// Home → Tasks card switches to the dedicated Tasks tab
+document.getElementById('home-tasks-card')?.addEventListener('click', ()=>{
+    document.querySelector('.b-nav-item[data-target="#sec-tasklist"]')?.click();
+});
+
+</script>
+
+</body>
+</html>
