@@ -32,8 +32,8 @@ const ADS_REQUIRED_TODAY = 10;              // ads watched today (Bangladesh day
 const MAX_PER_DAY = 1;                      // withdrawals per Bangladesh day (rejected ones do not count)
 const MIN_ACCOUNT_AGE_HOURS = 0;            // first withdrawal only (0 = off)
 const REQUIRE_JOIN = process.env.REQUIRE_JOIN !== '0';      // must still be in the channel + community
-const JOIN_CHANNEL = process.env.JOIN_CHANNEL || '@coinly_task';
-const JOIN_GROUP = process.env.JOIN_GROUP || '@newTon_Gc';
+const JOIN_CHANNEL = process.env.JOIN_CHANNEL || '@team_zeroo';
+const JOIN_GROUP = process.env.JOIN_GROUP || '@coinly_task_group';
 const WITHDRAWALS_OPEN = process.env.WITHDRAWALS_OPEN !== '0';
 // =====================
 
@@ -254,4 +254,4 @@ export default async function handler(req, res) {
   }
   if (req.method === 'POST') return handleCreate(req, res, db);
   return res.status(405).json({ ok: false, error: 'method_not_allowed' });
-}
+    }
