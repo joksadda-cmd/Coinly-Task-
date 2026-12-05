@@ -175,9 +175,6 @@ export default async function handler(req, res) {
         username: username || '',
         firstName: firstName || 'User',
         tpBalance: 0,
-        lootboxBalance: 0,          // ad earnings wait here until claimed to the main balance (api/game.js)
-        lootboxClaimDay: null,
-        lootboxClaimCount: 0,
         referCode: myReferCode,
         referredBy: null,
         totalReferred: 0,
@@ -246,4 +243,4 @@ export default async function handler(req, res) {
     console.error('user.js error:', err);
     return res.status(500).json({ error: 'Server error' });
   }
-        }
+  }
