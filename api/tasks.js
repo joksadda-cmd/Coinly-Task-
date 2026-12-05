@@ -13,7 +13,8 @@ import { verifyTelegramInit } from '../lib/auth.js';
 import { ObjectId } from 'mongodb';
 import crypto from 'crypto';
 import { isMember } from '../lib/tg.js';
-import { refCheck, REF, REF_NEED } from '../lib/refReward.js';
+import { refCheck, refConfig } from '../lib/refReward.js';
+import { getSettings } from '../lib/settings.js';
 import { trapHit, decoyFieldsIn } from '../lib/traps.js';
 
 // Pagination (cursor style): the app asks for ONE small page at a time and gets a `nextCursor` back.
@@ -50,6 +51,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       if (req.query.type === 'refer') {
         // Only counters stored on the user document: no list of friends, no extra query (cheap + private)
+        const S = await getSettings(db);
         const st = user.refStats || {};
         const pick = (k) => ({ n: st[k]?.n || 0, tp: Math.round((st[k]?.mm || 0) * 100) / 100 });
         return res.status(200).json({
@@ -59,8 +61,10 @@ export default async function handler(req, res) {
           totalReferred: user.totalReferred || 0,
           validReferrals: st.tasks?.n || 0,
           totalRefEarnedTP: user.totalRefEarnedTP || 0,
-          rewards: REF, need: REF_NEED,
-          steps: { join: pick('join'), tasks: pick('tasks'), ads: pick('ads') },
+          ...(() => { const c = refConfig(S); return { rewards: c.rewards, need: c.need, gen: c.gen }; })(),
+          commissionEarned: Math.round((user.totalRefWithdrawBonus || 0) * 100) / 100,
+          steps: { join: pick('join'), tasks: pick('tasks'), dice: pick('dice'), ads: pick('ads') },
+          genSteps: { g1: pick('g1'), g2: pick('g2'), g3: pick('g3') },
         });
       }
 
@@ -157,4 +161,4 @@ export default async function handler(req, res) {
     console.error('tasks.js error:', err);
     return res.status(500).json({ error: 'Server error' });
   }
-}
+    }
