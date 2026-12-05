@@ -17,6 +17,7 @@ import { bdTodayKey } from '../lib/dateUtils.js';
 import { cyInc, cyMin } from '../lib/cycleStats.js';
 import { humanNeeded } from '../lib/humanCheck.js';
 import { trapHit, decoyFieldsIn } from '../lib/traps.js';
+import { refCheck } from '../lib/refReward.js';
 
 // ===== EDIT HERE =====
 const LOOTBOX_MIN = 300;
@@ -175,6 +176,7 @@ export default async function handler(req, res) {
       );
       const u = r?.value !== undefined ? r.value : r;
       if (!u || !u._id) { await releaseCredit(); return res.status(400).json({ success: false, error: 'Please wait for the cooldown to finish.' }); }
+      await refCheck(db, u); // referral step: friend rolled the dice N times (lib/refReward.js)
       return res.status(200).json({ success: true, ...out, balance: u.tpBalance, rolls: u.diceRolls, earned: u.diceEarned, lastRollAt: now });
     }
 
@@ -185,4 +187,4 @@ export default async function handler(req, res) {
     console.error('game.js error:', err);
     return res.status(500).json({ success: false, error: 'Server error' });
   }
-}
+        }
