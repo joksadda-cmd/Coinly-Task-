@@ -40,6 +40,23 @@ export default async function handler(req, res) {
     ]);
     return res.status(200).json({ ok: true, moved: r.modifiedCount });
   }
+  // Daily maintenance: trims old ad data + sends a database backup file to the admin on Telegram.
+  //   GET /api/cron?job=maintenance&secret=CRON_SECRET   (once a day is enough)
+  if (req.query?.job === 'maintenance') {
+    const db0 = await getDb();
+    const out = { ok: true };
+    try {
+      const { archiveAndPruneAds } = await import('../lib/adCleanup.js');
+      out.ads = await archiveAndPruneAds(db0);
+    } catch (e) { out.ok = false; out.adsError = String(e?.message || e); console.error('maintenance ads:', e); }
+    try {
+      const { runBackup } = await import('../lib/backup.js');
+      const b = await runBackup(db0);
+      out.backup = { mb: b.mb };
+    } catch (e) { out.ok = false; out.backupError = String(e?.message || e); console.error('maintenance backup:', e); }
+    if (!out.ok && process.env.ADMIN_ID) tgSend(process.env.ADMIN_ID, `⚠️ <b>Maintenance problem</b>\n\n${String(out.adsError || '')}\n${String(out.backupError || '')}`.slice(0, 3500)).catch(() => {});
+    return res.status(200).json(out);
+  }
   if (req.query?.job !== 'dailyNotify') return res.status(400).json({ ok: false, error: 'unknown_job' });
 
   const db = await getDb();
@@ -84,4 +101,4 @@ async function runNotify(db, today) {
   }
   await settings.updateOne({ _id: 'dailyNotify' }, { $set: { status: 'done', finishedAt: new Date(), sent, failed } });
   if (process.env.ADMIN_ID) tgSend(process.env.ADMIN_ID, `🔔 <b>Notification done (12h)</b>\n\n✅ Sent: <b>${sent}</b>\n❌ Failed: <b>${failed}</b>`).catch(() => {});
-  }
+                                     }
