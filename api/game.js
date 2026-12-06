@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       return res.status(200).json({
         success: true,
-        dice: { rolls: user.diceRolls || 0, earned: user.diceEarned || 0, lastRollAt: user.lastDiceAt ? new Date(user.lastDiceAt).getTime() : 0, cooldownMs: DICE_COOLDOWN_MS },
+        dice: { rolls: user.diceRolls || 0, earned: user.diceEarned || 0, lastRollAt: user.lastDiceAt ? new Date(user.lastDiceAt).getTime() : 0, cooldownMs: DICE_COOLDOWN_MS, log: (user.diceLog || []).slice(-10) },
       });
     }
     if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -123,6 +123,7 @@ export default async function handler(req, res) {
           $inc: { tpBalance: out.reward, diceRolls: 1, diceEarned: out.reward, ...cyInc('dice', out.reward) },
           $min: cyMin(),
           $set: { lastDiceAt: new Date(now), lastDiceTok: startNum },
+          $push: { diceLog: { $each: [{ d1: out.d1, d2: out.d2, sum: out.sum, type: out.type, reward: out.reward, at: now }], $slice: -10 } },   // last 10 rolls, shown in the Dice tab
         },
         { returnDocument: 'after' }
       );
@@ -139,4 +140,4 @@ export default async function handler(req, res) {
     console.error('game.js error:', err);
     return res.status(500).json({ success: false, error: 'Server error' });
   }
-    }
+  }
