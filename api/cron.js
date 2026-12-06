@@ -10,6 +10,7 @@ import { getDb } from '../lib/mongodb.js';
 import { ensureAllIndexes } from '../lib/indexes.js';
 import { isCronAuthorized } from '../lib/cronAuth.js';
 import { tgSend } from '../lib/tg.js';
+import { notifyText, pickLang } from '../lib/botLang.js';
 import { bdTodayKey } from '../lib/dateUtils.js';
 
 // 12-hour slot key in Bangladesh time: "2026-11-27-A" = 00:00-11:59, "2026-11-27-B" = 12:00-23:59
@@ -18,12 +19,7 @@ const bdSlotKey = () => `${bdTodayKey()}-${new Date(Date.now() + 6 * 3600000).ge
 // ===== EDIT HERE =====
 const APP_URL = 'https://coinly-task.vercel.app';
 const SKIP_IF_ACTIVE_WITHIN_HOURS = 2;
-const MESSAGES = [   // one is picked every 12 hours (rotates), so users don't see the same text every time
-  '🎬 <b>Ads are ready!</b>\n\nWatch ads and get TP straight into your balance.',
-  '🎲 <b>Your Lucky Dice is ready!</b>\n\nOpen Coinly Task and roll for up to 50 TP.',
-  '✅ <b>New tasks are waiting!</b>\n\nFinish them and earn TP today.',
-  '💰 <b>Earn TP today!</b>\n\nTasks, ads and the dice are ready. Every day counts!',
-];
+// (the reminder texts now live in lib/botLang.js, one set per language)
 // =====================
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -79,8 +75,8 @@ export default async function handler(req, res) {
 async function runNotify(db, today) {
   const users = db.collection('users');
   const settings = db.collection('botSettings');
-  const text = MESSAGES[Math.floor(Date.now() / 43200000) % MESSAGES.length];
-  const markup = { inline_keyboard: [[{ text: '🌾 Open Coinly Task', web_app: { url: APP_URL } }]] };
+  const slotNo = Math.floor(Date.now() / 43200000);   // rotates the text every 12 hours; each user gets it in their own language
+  const OPEN = { en: '🌾 Open Coinly Task', bn: '🌾 Coinly Task খোলো', hi: '🌾 Coinly Task खोलो', ar: '🌾 افتح Coinly Task', ru: '🌾 Открыть Coinly Task', es: '🌾 Abrir Coinly Task', zh: '🌾 打开 Coinly Task' };
   const cutoff = new Date(Date.now() - SKIP_IF_ACTIVE_WITHIN_HOURS * 3600000);
   const query = {
     isBanned: { $ne: true }, botBlocked: { $ne: true }, lastNotifiedDay: { $ne: today },
@@ -88,9 +84,10 @@ async function runNotify(db, today) {
   };
   let sent = 0, failed = 0;
   for (;;) {
-    const batch = await users.find(query, { projection: { telegramId: 1 } }).limit(200).toArray();
+    const batch = await users.find(query, { projection: { telegramId: 1, lang: 1 } }).limit(200).toArray();
     if (!batch.length) break;
     for (const u of batch) {
+      const L = pickLang(u.lang), text = notifyText(L, slotNo), markup = { inline_keyboard: [[{ text: OPEN[L], web_app: { url: APP_URL } }]] };
       let r = await tgSend(u.telegramId, text, { reply_markup: markup }).catch(() => ({ ok: false }));
       if (!r.ok && r.error_code === 429) { await sleep(((r.parameters?.retry_after || 3) + 1) * 1000); r = await tgSend(u.telegramId, text, { reply_markup: markup }).catch(() => ({ ok: false })); }
       const set = { lastNotifiedDay: today };           // mark everyone we tried, so the loop always moves forward
@@ -101,4 +98,4 @@ async function runNotify(db, today) {
   }
   await settings.updateOne({ _id: 'dailyNotify' }, { $set: { status: 'done', finishedAt: new Date(), sent, failed } });
   if (process.env.ADMIN_ID) tgSend(process.env.ADMIN_ID, `🔔 <b>Notification done (12h)</b>\n\n✅ Sent: <b>${sent}</b>\n❌ Failed: <b>${failed}</b>`).catch(() => {});
-                                     }
+                             }
