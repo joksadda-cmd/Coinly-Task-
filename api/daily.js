@@ -45,9 +45,18 @@ export default async function handler(req, res) {
     const cleanCode = String(code).toUpperCase().trim().slice(0, 40);
     const promos = db.collection('promos');
     const promo = await promos.findOne({ code: cleanCode });
+    { const f = globalThis.__promoFails?.get(tgId); if (f && f.until > Date.now() && f.n > 10) return res.status(429).json({ valid: false, error: 'Too many wrong codes. Try again in a few minutes.' }); }
 
     // Validate
-    if (!promo) return res.status(200).json({ valid: false, error: 'Invalid promo code.' });
+    if (!promo) {
+      // guessing codes: max 10 wrong tries per 10 minutes per user
+      const nowT = Date.now(), rec = (globalThis.__promoFails ||= new Map());
+      const f = rec.get(tgId) && rec.get(tgId).until > nowT ? rec.get(tgId) : { n: 0, until: nowT + 600000 };
+      f.n++; rec.set(tgId, f);
+      if (rec.size > 5000) for (const [k, v] of rec) if (v.until < nowT) rec.delete(k);
+      if (f.n > 10) return res.status(429).json({ valid: false, error: 'Too many wrong codes. Try again in a few minutes.' });
+      return res.status(200).json({ valid: false, error: 'Invalid promo code.' });
+    }
     if (promo.expiresAt && new Date(promo.expiresAt) < new Date()) return res.status(200).json({ valid: false, error: 'Promo code expired.' });
     if (promo.maxUses && promo.usedCount >= promo.maxUses) return res.status(200).json({ valid: false, error: 'Promo code limit reached.' });
     if ((user.promosUsed || []).includes(cleanCode)) return res.status(200).json({ valid: false, error: 'Already used this promo code.' });
@@ -91,4 +100,4 @@ export default async function handler(req, res) {
     console.error('daily.js error:', err);
     return res.status(500).json({ error: 'Server error' });
   }
-}
+      }
