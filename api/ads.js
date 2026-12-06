@@ -21,15 +21,15 @@ const TOKEN_MAX_AGE_SECONDS = 300;
 const signStart = (tgId, network, t) =>
   crypto.createHmac('sha256', crypto.createHash('sha256').update('adtoken:' + process.env.BOT_TOKEN).digest()).update(`${tgId}:${network}:${t}`).digest('hex');
 
-// Earn tab → Watch Ads & Earn TP. Each network has its own daily watch limit and TP reward per ad (20,000 TP = $1).
+// Earn tab → Watch Ads & Earn TP. Each network has its own daily watch limit and TP reward per ad (rate set by admin).
 // Counters reset every day at Bangladesh midnight (bdTodayKey).   Keys: ad1, ad2, ad4 (Earn tab) and ad5 (Task tab). Ad TP is paid straight to the main balance (no Lootbox any more).
 //   limit = times per day · reward = TP per ad · s2s = Adsgram server confirms the ad (see below) · pool = which S2S credit pool it uses
 const AD_NETWORKS = {
   // ===== EDIT HERE =====
-  ad1: { label: 'AdsGram Daily',   limit: 10, reward: 10 },                 // Adsgram interstitial (int-35169): no reward callback exists for interstitials
-  ad2: { label: 'AdsGram Special', limit: 5,  reward: 25, s2s: true },       // Adsgram rewarded block 35170
+  ad1: { label: 'AdsGram Daily',   limit: 10, reward: 15 },                 // Adsgram interstitial (int-35169): no reward callback exists for interstitials
+  ad2: { label: 'AdsGram Special', limit: 10, reward: 25, s2s: true },       // Adsgram rewarded block 35170
   // ad3 (Monetag) was removed on purpose: the key stays unused so old stats are not mixed up
-  ad4: { label: 'GigaPub Ad',      limit: 15, reward: 15 },
+  ad4: { label: 'GigaPub Ad',      limit: 10, reward: 20 },
   // ad5 = Adsgram TASK block (task-63735), shown inside the Task tab. Paid ONLY after Adsgram's server confirmed it (S2S) -> s2sRequired
   ad5: { label: 'AdsGram Task',    limit: 10, reward: 20, s2s: true, s2sRequired: true, minWatch: 3, tokenMaxAge: 3600 },
   // =====================
