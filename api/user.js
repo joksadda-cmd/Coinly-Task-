@@ -12,6 +12,7 @@
 
 import { cyInc, cyMin } from '../lib/cycleStats.js';
 import { getDb } from '../lib/mongodb.js';
+import { BOT_LANGS } from '../lib/botLang.js';
 import { publicUser } from '../lib/publicUser.js';
 import { verifyTelegramInit } from '../lib/auth.js';
 import { checkReferralVelocity, alertIpSignupVelocity } from '../lib/velocity.js';
@@ -55,6 +56,18 @@ export default async function handler(req, res) {
       const owner = await getOwnerPublicInfo(db, chk.ownerId);
       const me = await users.findOne({ telegramId: tgId }, { projection: { ipSwitchCount: 1 } });
       return res.status(200).json({ success: true, conflict: true, owner, switchesLeft: Math.max(0, MAX_IP_SWITCHES - (me?.ipSwitchCount || 0)) });
+    }
+
+    // ── POST /api/user  {action:'setlang', lang}  (the app language the user picked; used for the bot's messages) ──
+    if (req.method === 'POST' && action === 'setlang') {
+      const { telegramId, initData, lang } = req.body;
+      if (!telegramId) return res.status(400).json({ error: 'telegramId required' });
+      const tgUser = verifyTelegramInit(initData);
+      if (!tgUser || String(tgUser.id) !== String(telegramId)) return res.status(403).json({ error: 'Invalid Telegram session' });
+      const code = String(lang || '').toLowerCase();
+      if (!BOT_LANGS.includes(code)) return res.status(400).json({ error: 'Unknown language' });
+      await users.updateOne({ telegramId: String(telegramId) }, { $set: { lang: code } });
+      return res.status(200).json({ success: true });
     }
 
     // ── POST /api/user  {action:'ipswitch'} ────────────────────
@@ -243,4 +256,4 @@ export default async function handler(req, res) {
     console.error('user.js error:', err);
     return res.status(500).json({ error: 'Server error' });
   }
-  }
+        }
